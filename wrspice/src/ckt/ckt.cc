@@ -1202,7 +1202,10 @@ sCKT::load(bool noclear)
             }
         }
     }
-    CKTstat->STATloadTime += OP.seconds() - startTime;
+    double tp = OP.seconds() - startTime;
+    CKTstat->STATloadTime += tp;
+    if (!(CKTmode & MODEDC) && (CKTmode & MODETRAN))
+        CKTstat->STATtranLoadTime += tp;
     return (OK);
 }
 
@@ -1212,6 +1215,7 @@ sCKT::load(bool noclear)
 int
 sCKT::loadRHS()
 {
+    double startTime = OP.seconds();
     int size = CKTmatrix->spGetSize(1);
     memset(CKTrhs, 0, (size+1)*sizeof(double));
 
@@ -1245,7 +1249,6 @@ sCKT::loadRHS()
         if (m->GENmodType == muttype)
             continue;
         for (sGENmodel *dm = m; dm; dm = dm->GENnextModel) {
-//            int noncon = CKTnoncon;
             for (sGENinstance *d = dm->GENinstances; d;
                     d = d->GENnextInstance) {
                 int error = DEV.device(m->GENmodType)->loadRHS(d, this);
@@ -1258,6 +1261,10 @@ sCKT::loadRHS()
             }
         }
     }
+    double tp = OP.seconds() - startTime;
+    CKTstat->STATloadTime += tp;
+    if (!(CKTmode & MODEDC) && (CKTmode & MODETRAN))
+        CKTstat->STATtranLoadTime += tp;
     return (OK);
 }
 

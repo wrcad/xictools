@@ -84,12 +84,20 @@ STATanalysis::askQuest(const sCKT *ckt, const sJOB*, int which,
         value->rValue = stat->STATtotAnalTime;
         data->type = IF_REAL;
         break;
+    case ST_TRANLOADTIME:
+        value->rValue = stat->STATtranLoadTime;
+        data->type = IF_REAL;
+        break;
     case ST_TRANLUTIME:
         value->rValue = stat->STATtranDecompTime;
         data->type = IF_REAL;
         break;
     case ST_TRANOUTTIME:
         value->rValue = stat->STATtranOutTime;
+        data->type = IF_REAL;
+        break;
+    case ST_TRANSETBPTIME:
+        value->rValue = stat->STATtranSetBpTime;
         data->type = IF_REAL;
         break;
     case ST_TRANSOLVETIME:

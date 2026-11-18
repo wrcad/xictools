@@ -443,12 +443,14 @@ TRANanalysis::tran_dcoperation(sCKT *ckt, int restart)
     double loopStartTime = OP.seconds();
     for (;;) {
         double startTime = OP.seconds();
-        error = tran->accept(ckt, stat, &done, &afterpause);
+        error = tran->accept(ckt, &done, &afterpause);
         stat->STATtranOutTime += (OP.seconds() - startTime);
         stat->STATtranPctDone = ckt->CKTtime*fctr;
+        if (!afterpause)
         if (error || done)
             break;
 
+        startTime = OP.seconds();
         tran->setbp(ckt);
 
         // rotate delta vector
@@ -461,8 +463,9 @@ TRANanalysis::tran_dcoperation(sCKT *ckt, int restart)
         for (int i = ckt->CKTcurTask->TSKmaxOrder; i >= 0; i--)
             ckt->CKTstates[i+1] = ckt->CKTstates[i];
         ckt->CKTstates[0] = temp;
+        stat->STATtranSetBpTime += (OP.seconds() - startTime);
 
-        error = tran->step(ckt, stat);
+        error = tran->step(ckt);
         if (error)
             break;
     }
@@ -483,7 +486,7 @@ sTRANint::inc_check(sCKT *ckt)
 
 
 int
-sTRANint::accept(sCKT *ckt, sSTATS *stat, int *done, int *afterpause)
+sTRANint::accept(sCKT *ckt, int *done, int *afterpause)
 {
     sTRANAN *job = static_cast<sTRANAN*>(ckt->CKTcurJob);
     sOUTdata *outd = job->JOBoutdata;
@@ -509,7 +512,7 @@ sTRANint::accept(sCKT *ckt, sSTATS *stat, int *done, int *afterpause)
         if (ckt->CKTtime > *(ckt->CKTbreaks))
             ckt->breakClr();
 
-        stat->STATaccepted++;
+        ckt->CKTstat->STATaccepted++;
         ckt->CKTbreak = 0;
         if (error)
             return (error);
@@ -658,8 +661,9 @@ sTRANint::setbp(sCKT *ckt)
 
 
 int
-sTRANint::step(sCKT *ckt, sSTATS *stat)
+sTRANint::step(sCKT *ckt)
 {
+    sSTATS *stat = ckt->CKTstat;
 #ifdef NEW_FASTLIN
     if (ckt->CKTcurTask->TSKfastLin) {
         if (t_fixed_step <= 0.0) {

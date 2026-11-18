@@ -1117,7 +1117,9 @@ struct sSTATS
             STATsolveTime = 0.0;
             STATreorderTime = 0.0;
             STATcvChkTime = 0.0;
+            STATtranLoadTime = 0.0;
             STATtranDecompTime = 0.0;
+            STATtranSetBpTime = 0.0;
             STATtranSolveTime = 0.0;
             STATtranOutTime = 0.0;
             STATtranTsTime = 0.0;
@@ -1151,7 +1153,9 @@ struct sSTATS
     double STATsolveTime;   // total time spent in F-B subst
     double STATreorderTime; // total time spent reordering
     double STATcvChkTime;   // time spen convergence checking
+    double STATtranLoadTime;    // time spent in transient device loading
     double STATtranDecompTime;  // time spent in transient LU decomposition
+    double STATtranSetBpTime;   // time managing the breakpoint table
     double STATtranSolveTime;   // time spent in transient F-B Subst
     double STATtranOutTime; // time spent writing output
     double STATtranTsTime;  // time spent estimating timestep

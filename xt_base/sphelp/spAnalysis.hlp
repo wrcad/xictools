@@ -2069,7 +2069,8 @@ Transient Analysis
     <p>
     General form:
     <blockquote>
-    <tt>.tran</tt> <i>tstep1 tstop1</i> [[<tt>start=</tt>]<i>tstart</i> [<i>tmax</i>]
+    <tt>.tran</tt> <i>tstep1 tstop1</i> [[<tt>start=</tt>]<i>tstart</i>
+     [<i>tmax</i>]
      [<i>tstep2</i> <i>tstop2</i> ... <i>tstepN</i> <i>tstopN</i>]]
      [<tt>uic</tt>] [<tt>scroll</tt>|<tt>segment</tt> <i>base delta</i>]
      [<tt>dc</tt>|<tt>sweep</tt> <i>args</i>]
@@ -2170,12 +2171,20 @@ Transient Analysis
     <p>
     If the <tt>segment</tt> keyword is given, along with a character
     string token <i>base</i> and real value <i>delta</i>, individual
-    rawfiles are output for each range of <i>delta</i> as the
+    plot files are output for each range of <i>delta</i> as the
     simulation advances.  The internal plot data are cleared after
     each segment is output.  The files are named with the given
-    <i>base</i>, as <i>base</i>.s00, <i>base</i>.s01, etc.  This will
-    not happen if a rawfile is being produced.  If <tt>scroll</tt> is
-    also given, it is ignored.  If a dc analysis is chained, it is
+    <i>base</i>, as <i>base</i>.s00, <i>base</i>.s01, etc.  If the
+    final characters in the <i>base</i> are "<tt>csv</tt>" or
+    "<tt>csdf</tt>", case insensitive, the output files will be in
+    <a href="csvfilefmt">CSV (comma separated variable)</a> or
+    <a href="csdffilefmt">CSDF (common simulation data format)</a>
+    respectively, otherwise rawfile format will be used.
+
+    <p>
+    Per-segment plotting will not happen if a plot file is being
+    produced in <a href="batchmode">batch mode</a>.  If <tt>scroll</tt>
+    is also given, it is ignored.  If a dc analysis is chained, it is
     legitimate to pass a <i>delta</i> of zero, in which case a file is
     produced for each cycle.  Otherwise, the <i>delta</i> should be a
     multiple or submultiple of <tt>tstop</tt>, or the files will be
@@ -2336,12 +2345,18 @@ command or interrupt.  The time range of data {\it tstop - tstart}
 behind the current time is retained in the plot.
 
 If the {\vt segment} keyword is given, along with a character string
-token {\it base} and real value {\it delta}, individual rawfiles are
+token {\it base} and real value {\it delta}, individual plot files are
 output for each range of delta as the simulation advances.  The
 internal plot data are cleared after each segment is output.  The
 files are named with the {\it base} given, as {\it base\/}.{\vt s00},
-{\it base\/}.{\vt s01}, etc.  This will not happen if a rawfile is
-being produced.  If {\vt scroll} is also given, it is ignored.  If a
+{\it base\/}.{\vt s01}, etc.  If the final characters in the
+{\it base} are ``{\vt csv}'' or ``{\vt csdf}'', case insensitive, the
+output files will be in CSV (comma separated variable) or CSDF
+(common simulation data format) respectively, otherwise rawfile format
+will be used.
+
+Per-segment plotting will not happen if a plot file is being produced
+in batch mode.  If {\vt scroll} is also given, it is ignored.  If a
 dc analysis is chained, it is legitimate to pass a {\it delta} of
 zero, in which case a file is produced for each cycle.  Otherwise, the
 {\it delta} should be a multiple or submultiple of {\vt tstop}, or the

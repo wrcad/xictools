@@ -24,8 +24,10 @@ stats
 !!REDIRECT reordertime  rusage#reordertime
 !!REDIRECT solvetime    rusage#solvetime
 !!REDIRECT time         rusage#time
+!!REDIRECT tranloadtime rusage#tranloadtime
 !!REDIRECT tranlutime   rusage#tranlutime
 !!REDIRECT tranouttime  rusage#tranouttime
+!!REDIRECT transetbptime rusage#transetbptime
 !!REDIRECT transolvetime rusage#transolvetime
 !!REDIRECT trantime     rusage#trantime
 !!REDIRECT trantstime   rusage#trantstime
@@ -147,10 +149,14 @@ rusage command
       <td>Matrix solve time.</td></tr>
     <tr><td><a href="time"><tt>time</tt></a></td>
       <td>Total analysis time.</td></tr>
+    <tr><td><a href="tranloadtime"><tt>tranloadtime</tt></a></td>
+      <td>Transient device model evaluation and matrix load time.</td></tr>
     <tr><td><a href="tranlutime"><tt>tranlutime</tt></a></td>
       <td>Transient L-U decomposition time.</td></tr>
     <tr><td><a href="tranouttime"><tt>tranouttime</tt></a></td>
       <td>Transient output recording time.</td></tr>
+    <tr><td><a href="transetbptime"><tt>transetbptime</tt></a></td>
+      <td>Transient breakpoint table management time.</td></tr>
     <tr><td><a href="transolvetime"><tt>transolvetime</tt></a></td>
       <td>Transient solve time.</td></tr>
     <tr><td><a href="trantime"><tt>trantime</tt></a></td>
@@ -245,6 +251,13 @@ rusage command
     This keyword will print the time used by the last simulation run.
     </dl>
 
+    <a name="tranloadtime"></a>
+    <dl>
+    <dt><tt>tranloadtime</tt><dd>
+    The time spent executing device model code and loading the circuit
+    matrix while in transient analysis.
+    </dl>
+
     <a name="tranlutime"></a>
     <dl>
     <dt><tt>tranlutime</tt><dd>
@@ -257,6 +270,15 @@ rusage command
     <dt><tt>tranouttime</tt><dd>
     Print the time spent saving output in the most recent transient
     analysis.
+    </dl>
+
+    <a name="transetbptime"></a>
+    <dl>
+    <dt><tt>transetbptime</tt><dd>
+    This tracks the time required to manage the breakpoint table
+    while in transient analysis.  This is used to synchronize
+    known inflection points, mostly from sources, with analysis
+    points by controlling time step size.
     </dl>
 
     <a name="transolvetime"></a>
@@ -494,8 +516,11 @@ following.
 {\vt reordertime} & \rr Matrix reordering time.&\\ \hline
 {\vt solvetime} & \rr Matrix solve time.&\\ \hline
 {\vt time} & \rr Total analysis time.&\\ \hline
+{\vt tranloadtime} & \rr Transient device model evaluation and matrix load
+time.&\\ \hline
 {\vt tranlutime} & \rr Transient L-U decomposition time.&\\ \hline
 {\vt tranouttime} & \rr Transient output recording time.&\\ \hline
+{\vt transetbptime} & \rr Transient breakpoint table management time.&\\ \hline
 {\vt transolvetime} & \rr Transient solve time.&\\ \hline
 {\vt trantime} & \rr Transient time.&\\ \hline
 {\vt trantstime} & \rr Transient timestep computation time.&\\ \hline
@@ -555,6 +580,11 @@ LU decomposition, in the last simulation run.
 \index{rusage command!time}
 This keyword will print the time used by the last simulation run.
 
+\item{\vt tranloadtime}\\
+\index{rusage command!tranloadtime}
+The time spent executing device model code and loading the circuit
+matrix while in transient analysis.
+
 \item{\vt tranlutime}\\
 \index{rusage command!tranlutime}
 The time spent LU factoring the matrix in the most recent transient
@@ -564,6 +594,13 @@ analysis, not including the dc operating point calculation.
 \index{rusage command!tranouttime}
 Print the time spent saving output in the most recent transient
 analysis.
+
+\item{\vt transetbptime}\\
+\index{rusage command!transetbptime}
+This tracks the time required to manage the breakpoint table while in
+transient analysis.  This is used to synchronize known inflection
+points, mostly from sources, with analysis points by controlling time
+step size.
 
 \item{\vt transolvetime}\\
 \index{rusage command!transolvetime}

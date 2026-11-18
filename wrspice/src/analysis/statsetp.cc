@@ -60,8 +60,10 @@ const char *stkw_lutime         = "lutime";
 const char *stkw_reordertime    = "reordertime";
 const char *stkw_solvetime      = "solvetime";
 const char *stkw_time           = "time";
+const char *stkw_tranloadtime   = "tranloadtime";
 const char *stkw_tranlutime     = "tranlutime";
 const char *stkw_tranouttime    = "tranouttime";
+const char *stkw_transetbptime  = "transetbptime";
 const char *stkw_transolvetime  = "transolvetime";
 const char *stkw_trantime       = "trantime";
 const char *stkw_trantstime     = "trantstime";
@@ -117,14 +119,16 @@ const char *stat_print_array[] =
     stkw_trantrapcut,
     "",
     stkw_time,
-    stkw_trantime,
     stkw_loadtime,
     stkw_lutime,
-    stkw_tranlutime,
     stkw_reordertime,
     stkw_solvetime,
-    stkw_transolvetime,
     stkw_cvchktime,
+    stkw_trantime,
+    stkw_tranloadtime,
+    stkw_tranlutime,
+    stkw_transolvetime,
+    stkw_transetbptime,
     stkw_tranouttime,
     stkw_trantstime,
     0
@@ -145,10 +149,14 @@ namespace {
             "Matrix solve time"),
         IFparm(stkw_time,           ST_TIME,            IF_ASK|IF_REAL,
             "Total Analysis Time"),
+        IFparm(stkw_tranloadtime,   ST_TRANLOADTIME,    IF_ASK|IF_REAL,
+            "Transient model eval and matrix load time"),
         IFparm(stkw_tranlutime,     ST_TRANLUTIME,      IF_ASK|IF_REAL,
             "Transient L-U decomp time"),
         IFparm(stkw_tranouttime,    ST_TRANOUTTIME,     IF_ASK|IF_REAL,
             "Transient output recording time"),
+        IFparm(stkw_transetbptime,  ST_TRANSETBPTIME,   IF_ASK|IF_REAL,
+            "Transient breakpoint setting time"),
         IFparm(stkw_transolvetime,  ST_TRANSOLVETIME,   IF_ASK|IF_REAL,
             "Transient solve time"),
         IFparm(stkw_trantime,       ST_TRANTIME,        IF_ASK|IF_REAL,

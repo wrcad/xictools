@@ -119,9 +119,9 @@ struct sTRANint
 
     inline void inc_check(sCKT*);
 
-    int  accept(sCKT*, sSTATS*, int*, int*);
+    int  accept(sCKT*, int*, int*);
     void setbp(sCKT*);
-    int  step(sCKT*, sSTATS*);
+    int  step(sCKT*);
     int  interpolate(sCKT*);
 
     double  t_check;        // running variable for plot points

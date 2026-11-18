@@ -51,6 +51,7 @@ Authors: 1988 Wayne A. Christopher
 #include "simulator.h"
 #include "rawfile.h"
 #include "csdffile.h"
+#include "csvfile.h"
 #include "psffile.h"
 #include "runop.h"
 #include "output.h"
@@ -314,20 +315,21 @@ void
 sRunDesc::addPointToPlot(IFvalue *refValue, IFvalue *valuePtr, bool inc)
 {
     for (int i = 0; i < rd_numData; i++) {
-        if (rd_data[i].regular()) {
-            if (rd_data[i].outIndex() == -1) {
-                if (rd_data[i].type() == IF_REAL)
-                    rd_data[i].addRealValue(refValue->rValue, inc);
-                else if (rd_data[i].type() == IF_COMPLEX)
-                    rd_data[i].addComplexValue(refValue->cValue, inc);
+        dataDesc *dd = &rd_data[i];
+        if (dd->regular()) {
+            if (dd->outIndex() == -1) {
+                if (dd->type() == IF_REAL)
+                    dd->addRealValue(refValue->rValue, inc);
+                else if (dd->type() == IF_COMPLEX)
+                    dd->addComplexValue(refValue->cValue, inc);
             }
             else {
-                if (rd_data[i].type() == IF_REAL)
-                    rd_data[i].addRealValue(
-                        valuePtr->v.vec.rVec[rd_data[i].outIndex()], inc);
-                else if (rd_data[i].type() == IF_COMPLEX)
-                    rd_data[i].addComplexValue(
-                        valuePtr->v.vec.cVec[rd_data[i].outIndex()], inc);
+                if (dd->type() == IF_REAL)
+                    dd->addRealValue(
+                        valuePtr->v.vec.rVec[dd->outIndex()], inc);
+                else if (dd->type() == IF_COMPLEX)
+                    dd->addComplexValue(
+                        valuePtr->v.vec.cVec[dd->outIndex()], inc);
             }
         }
         else {
@@ -335,10 +337,10 @@ sRunDesc::addPointToPlot(IFvalue *refValue, IFvalue *valuePtr, bool inc)
             IFvalue val;
             if (!getSpecial(rd_ckt, i, &val))
                 continue;
-            if (rd_data[i].type() == IF_REAL)
-                rd_data[i].addRealValue(val.rValue, inc);
-            else if (rd_data[i].type() == IF_COMPLEX)
-                rd_data[i].addComplexValue(val.cValue, inc);
+            if (dd->type() == IF_REAL)
+                dd->addRealValue(val.rValue, inc);
+            else if (dd->type() == IF_COMPLEX)
+                dd->addComplexValue(val.cValue, inc);
             else 
                 GRpkg::self()->ErrPrintf(ET_INTERR,
                     "unsupported data type in plot.\n");
@@ -354,19 +356,20 @@ sRunDesc::pushPointToPlot(sCKT *ckt, IFvalue *refValue, IFvalue *valuePtr,
     unsigned int indx)
 {
     for (int i = 0; i < rd_numData; i++) {
-        if (rd_data[i].regular()) {
-            if (rd_data[i].outIndex() == -1) {
-                if (rd_data[i].type() == IF_REAL)
-                    rd_data[i].pushRealValue(refValue->rValue, indx);
-                else if (rd_data[i].type() == IF_COMPLEX)
-                    rd_data[i].pushComplexValue(refValue->cValue, indx);
+        dataDesc *dd = &rd_data[i];
+        if (dd->regular()) {
+            if (dd->outIndex() == -1) {
+                if (dd->type() == IF_REAL)
+                    dd->pushRealValue(refValue->rValue, indx);
+                else if (dd->type() == IF_COMPLEX)
+                    dd->pushComplexValue(refValue->cValue, indx);
             }
             else {
-                if (rd_data[i].type() == IF_REAL)
-                    rd_data[i].pushRealValue(
-                        valuePtr->v.vec.rVec[rd_data[i].outIndex()], indx);
-                else if (rd_data[i].type() == IF_COMPLEX)
-                    rd_data[i].pushComplexValue(
+                if (dd->type() == IF_REAL)
+                    dd->pushRealValue(
+                        valuePtr->v.vec.rVec[dd->outIndex()], indx);
+                else if (dd->type() == IF_COMPLEX)
+                    dd->pushComplexValue(
                         valuePtr->v.vec.cVec[rd_data[i].outIndex()], indx);
             }
         }
@@ -375,10 +378,10 @@ sRunDesc::pushPointToPlot(sCKT *ckt, IFvalue *refValue, IFvalue *valuePtr,
             IFvalue val;
             if (!getSpecial(ckt, i, &val))
                 continue;
-            if (rd_data[i].type() == IF_REAL)
-                rd_data[i].pushRealValue(val.rValue, indx);
-            else if (rd_data[i].type() == IF_COMPLEX)
-                rd_data[i].pushComplexValue(val.cValue, indx);
+            if (dd->type() == IF_REAL)
+                dd->pushRealValue(val.rValue, indx);
+            else if (dd->type() == IF_COMPLEX)
+                dd->pushComplexValue(val.cValue, indx);
             else 
                 GRpkg::self()->ErrPrintf(ET_INTERR,
                     "unsupported data type in plot.\n");
@@ -414,17 +417,14 @@ sRunDesc::dumpSegment()
             char buf[128];
             snprintf(buf, sizeof(buf), "%s.s%02d", rd_segfilebase,
                 rd_segindex);
-            bool use_csdf = false;
-            if (use_csdf) {
+            if (strcasestr(buf, "csdf.")) {
                 cCSDFout csdf(rd_runPlot);
                 csdf.file_write(buf, false);
             }
-            /* XXX fixme
-            if (use_csdf) {
+            else if (strcasestr(buf, "csv.")) {
                 cCSVout csv(rd_runPlot);
                 csv.file_write(buf, false);
             }
-            */
             else {
                 cRawOut raw(rd_runPlot);
                 raw.file_write(buf, false);
@@ -445,8 +445,9 @@ void
 sRunDesc::resetVecs()
 {
     for (int i = 0; i < rd_numData; i++) {
-        rd_data[i].vec()->set_length(0);
-        rd_data[i].sp().reset();
+        dataDesc *dd = &rd_data[i];
+        dd->vec()->set_length(0);
+        dd->sp().reset();
     }
 }
 

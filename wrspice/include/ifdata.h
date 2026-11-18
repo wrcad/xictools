@@ -821,7 +821,7 @@ struct IFdevice
     // devices in the model.
     virtual int load(sGENinstance*, sCKT*)              { return (OK); };
 #ifdef NEW_FASTLIN
-    // Special simple load function for thre fast linear solver.
+    // Special simple load function for the fast linear solver.
     virtual int loadRHS(sGENinstance*, sCKT*)           { return (OK); }
 #endif
 
