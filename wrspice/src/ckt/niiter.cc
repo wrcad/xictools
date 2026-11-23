@@ -562,10 +562,11 @@ int
 sCKT::NIfastIter()
 {
     CKTnoncon = 0;
-    loadRHS();
+    loadRHS(0);
 
     double startTime = OP.seconds();
     CKTmatrix->spSolve(CKTrhs, CKTrhs, 0, 0);
+
     int error = check_fpe(false);
     if (error) {
         if (CKTstepDebug)
@@ -589,7 +590,7 @@ sCKT::NIfastIter()
     *CKTrhsSpare = 0;
     *CKTrhsOld = 0;
 
-    loadRHS();
+    loadRHS(1);
     if (CKTstepDebug) {
         const char *vtype = (CKTmode & MODEDCTRANCURVE) ? "dcval" : "time";
         TTY.err_printf("%s=%15g, %d iters, %s\n", vtype, CKTtime, 1, "ok");

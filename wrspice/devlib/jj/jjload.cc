@@ -49,8 +49,6 @@ Author: 1993 Stephen R. Whiteley
 #ifdef JJ_DEBUG
 #include <stdio.h>
 #endif
-//XXX
-#include <stdio.h>
 
 
 #if defined(__GNUC__) && (defined(i386) || defined(__x86_64__))
@@ -599,7 +597,7 @@ JJdev::load(sGENinstance *in_inst, sCKT *ckt)
 #define PHI0        wrsCONSTphi0
 
 int
-JJdev::loadRHS(sGENinstance *in_inst, sCKT *ckt)
+JJdev::loadRHS(sGENinstance *in_inst, sCKT *ckt, int call)
 {
     sJJinstance *inst = (sJJinstance*)in_inst;
     sJJmodel *model = (sJJmodel*)inst->GENmodPtr;
@@ -609,114 +607,101 @@ JJdev::loadRHS(sGENinstance *in_inst, sCKT *ckt)
     if (ckt->CKTorder > 1)
         js.js_pfac *= .5;
 
-    if (ckt->CKTmode & (MODEINITPRED | MODEINITFLOAT)) {
-        js.js_ci  = (inst->JJcontrol) ?
-                *(ckt->CKTrhsOld + inst->JJbranch) : 0;
+    js.js_ci  = (inst->JJcontrol) ?
+            *(ckt->CKTrhsOld + inst->JJbranch) : 0;
 
-        js.js_vj  = *(ckt->CKTrhsOld + inst->JJposNode) -
-                *(ckt->CKTrhsOld + inst->JJnegNode);
+    js.js_vj  = *(ckt->CKTrhsOld + inst->JJposNode) -
+            *(ckt->CKTrhsOld + inst->JJnegNode);
 
-        // Old phase for predictor, used below.
-        double op = *(ckt->CKTstate1 + inst->JJphase);
+    // Old phase for predictor, used below.
+    double op = *(ckt->CKTstate1 + inst->JJphase);
 
-        js.js_phi = *(ckt->CKTstate1 + inst->JJphase);
-        double temp = js.js_vj;
-        if (ckt->CKTorder > 1)
-            temp += *(ckt->CKTstate1 + inst->JJvoltage);
-        js.js_phi += js.js_pfac*temp;
+    js.js_phi = *(ckt->CKTstate1 + inst->JJphase);
+    double temp = js.js_vj;
+    if (ckt->CKTorder > 1)
+        temp += *(ckt->CKTstate1 + inst->JJvoltage);
+    js.js_phi += js.js_pfac*temp;
 
-        js.js_crhs = 0;
-        js.js_dcrt = 0;
-        js.js_crt  = inst->JJcriti;
-    
-        //
-        // compute quasiparticle current and derivatives
-        //
-        // Assume linear shunt conductance and standard critical current.
-        // Allow control current magnetic coupling?
-        js.js_gqt = inst->JJg0;
+    js.js_crhs = 0;
+    js.js_dcrt = 0;
+    js.js_crt  = inst->JJcriti;
+    js.js_gqt  = inst->JJg0;
 
-        {
-            double gqt  = js.js_gqt;
-            double crhs = js.js_crhs;
-            double crt  = js.js_crt;
+    double gqt  = js.js_gqt;
+    double crhs = js.js_crhs;
+    double crt  = js.js_crt;
 
-            *(ckt->CKTstate0 + inst->JJvoltage) = js.js_vj;
-            *(ckt->CKTstate0 + inst->JJphase)   = js.js_phi;
-            *(ckt->CKTstate0 + inst->JJconI)    = js.js_ci;
-            // these two for JJask()
-            *(ckt->CKTstate0 + inst->JJcrti)    = js.js_crt;
-#ifdef NEWJJDC
-            if (ckt->CKTmode & MODEDC)
-                *(ckt->CKTstate0 + inst->JJqpi) = 0.0;
-            else
-#endif
-            *(ckt->CKTstate0 + inst->JJqpi)     = crhs + gqt*js.js_vj;
+    *(ckt->CKTstate0 + inst->JJvoltage) = js.js_vj;
+    *(ckt->CKTstate0 + inst->JJphase)   = js.js_phi;
+    *(ckt->CKTstate0 + inst->JJconI)    = js.js_ci;
+    // these two for JJask()
+    *(ckt->CKTstate0 + inst->JJcrti)    = js.js_crt;
+    *(ckt->CKTstate0 + inst->JJqpi)     = crhs + gqt*js.js_vj;
 
 #ifdef ASM_SINCOS
-            double si, sctemp;
-            asm("fsincos" : "=t" (sctemp), "=u"  (si) : "0" (js.js_phi));
-            double gcs   = js.js_pfac*crt*sctemp;
+    double si, sctemp;
+    asm("fsincos" : "=t" (sctemp), "=u"  (si) : "0" (js.js_phi));
+    double gcs   = js.js_pfac*crt*sctemp;
 #else
-            double gcs   = js.js_pfac*crt*cos(js.js_phi);
-            double si    = sin(js.js_phi);
+    double gcs   = js.js_pfac*crt*cos(js.js_phi);
+    double si    = sin(js.js_phi);
 #endif
 
-            if (model->JJpi) {
-                si = -si;
-                gcs = -gcs;
-            }
-            crt  *= si;
+    if (model->JJpi) {
+        si = -si;
+        gcs = -gcs;
+    }
+    crt  *= si;
 
-            // The predictor is added to the rhs here, this is the key
-            // element for FASTLIM support of JJs, i.e., instead of
-            // adding a term to the A matrix (making it non-constant) we
-            // add an extrapolated value to the rhs to approximate this.
-            double vprd = (js.js_phi - op)*PHI0_2PI/(2.0*M_PI*ckt->CKTdelta);
-            crhs += crt - gcs*(js.js_vj + vprd);
+    if (!call) {
+        // The predictor is added to the rhs here, this is the key
+        // element for FASTLIM support of JJs, i.e., instead of
+        // adding a term to the A matrix (making it non-constant) we
+        // add an extrapolated value to the rhs to approximate this.
+        double vprd = (js.js_phi - op)*PHI0_2PI/(2.0*M_PI*ckt->CKTdelta);
+        crhs += crt - gcs*(js.js_vj + vprd);
 
-            ckt->integrate(inst->JJvoltage, inst->JJdelVdelT);
-            inst->JJdelVdelT = ckt->find_ceq(inst->JJvoltage);
-            crhs += inst->JJdelVdelT*inst->JJcap;
+        ckt->integrate(inst->JJvoltage, inst->JJdelVdelT);
+        inst->JJdelVdelT = ckt->find_ceq(inst->JJvoltage);
+        crhs += inst->JJdelVdelT*inst->JJcap;
 
-            // load rhs vector
-            if (inst->JJphsNode > 0)
-                *(ckt->CKTrhs + inst->JJphsNode) = js.js_phi +
-                    (4*M_PI)* *(int*)(ckt->CKTstate1 + inst->JJphsInt);
+        // load rhs vector
+        if (inst->JJphsNode > 0)
+            *(ckt->CKTrhs + inst->JJphsNode) = js.js_phi +
+                (4*M_PI)* *(int*)(ckt->CKTstate1 + inst->JJphsInt);
 
-            if (inst->JJcontrol) {
-                temp = js.js_dcrt*si;
-                crhs -= temp*js.js_ci;
-            }
-            if (inst->JJposNode > 0)
-                ckt->rhsadd(inst->JJposNode, -crhs);
-            if (inst->JJnegNode > 0)
-                ckt->rhsadd(inst->JJnegNode, crhs);
+        if (inst->JJcontrol) {
+            temp = js.js_dcrt*si;
+            crhs -= temp*js.js_ci;
         }
+        if (inst->JJposNode > 0)
+            ckt->rhsadd(inst->JJposNode, -crhs);
+        if (inst->JJnegNode > 0)
+            ckt->rhsadd(inst->JJnegNode, crhs);
+    }
 
-        // Load the shunt resistance implied if vshunt given.
-        if (inst->JJgshunt > 1e-12) {
 #ifdef NEWLSH
-            if (inst->JJlsh > 0.0) {
-                *(ckt->CKTstate0 + inst->JJlshFlux) = inst->JJlsh *
-                    *(ckt->CKTrhsOld + inst->JJlshBr);
-                ckt->integrate(inst->JJlshFlux, inst->JJlshVeq);
-
-                ckt->rhsadd(inst->JJlshBr, inst->JJlshVeq);
-            }
-#endif
+    // Load the shunt resistance implied if vshunt given.
+    if (inst->JJlsh > 0.0 && inst->JJgshunt > 1e-12) {
+        *(ckt->CKTstate0 + inst->JJlshFlux) = inst->JJlsh *
+            *(ckt->CKTrhsOld + inst->JJlshBr);
+        if (!call) {
+            ckt->integrate(inst->JJlshFlux, inst->JJlshVeq);
+            ckt->rhsadd(inst->JJlshBr, inst->JJlshVeq);
         }
+    }
+#endif
 
 #ifdef NEWLSER
-        if (inst->JJlser > 0.0) {
-            *(ckt->CKTstate0 + inst->JJlserFlux) = inst->JJlser *
-                *(ckt->CKTrhsOld + inst->JJlserBr);
+    if (inst->JJlser > 0.0) {
+        *(ckt->CKTstate0 + inst->JJlserFlux) = inst->JJlser *
+            *(ckt->CKTrhsOld + inst->JJlserBr);
+        if (!call) {
             ckt->integrate(inst->JJlserFlux, inst->JJlserVeq);
-
             ckt->rhsadd(inst->JJlserBr, inst->JJlserVeq);
         }
-#endif
     }
+#endif
 
     return (OK);
 }

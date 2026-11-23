@@ -59,6 +59,9 @@ IP("i",                 SRC_I,              IF_PARSETREE,
 IP("v",                 SRC_V,              IF_PARSETREE,
                 "Voltage source"),
 #ifdef USE_PWRMODE
+// If this parameter is set nonzero, a bad parameter error is generated.
+// In HSPICE RF, this parameter would set the source power delivered to
+// the specified value, WRspice presently does not support this.
 IP("power",             SRC_PWRMODE,        IF_INTEGER,
                 "Power mode (unused)"),
 #endif

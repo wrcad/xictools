@@ -89,7 +89,10 @@ struct SRCdev : public IFdevice
     int loadTest(sGENinstance*, sCKT*);   
     int load(sGENinstance*, sCKT*);   
 #ifdef NEW_FASTLIN
-    int loadRHS(sGENinstance*, sCKT*);   
+    int loadRHS(sGENinstance *in_inst, sCKT *ckt, int call) {
+        if (call) return (OK);
+        return (load(in_inst, ckt));
+    }
 #endif
     int setup(sGENmodel*, sCKT*, int*);  
     int unsetup(sGENmodel*, sCKT*);

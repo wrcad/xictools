@@ -1718,7 +1718,7 @@ struct sCKT : sCKTPOD
     int inst2Node(sGENinstance*, int, sCKTnode**, IFuid*) const;
     int load(bool = false);
 #ifdef NEW_FASTLIN
-    int loadRHS();
+    int loadRHS(int);
 #endif
     int loadGmin();
     double computeMinDelta();

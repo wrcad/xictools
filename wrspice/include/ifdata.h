@@ -822,7 +822,7 @@ struct IFdevice
     virtual int load(sGENinstance*, sCKT*)              { return (OK); };
 #ifdef NEW_FASTLIN
     // Special simple load function for the fast linear solver.
-    virtual int loadRHS(sGENinstance*, sCKT*)           { return (OK); }
+    virtual int loadRHS(sGENinstance*, sCKT*, int)      { return (OK); }
 #endif
 
     // setup();        Initialize devices before soloution begins.

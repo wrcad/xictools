@@ -89,7 +89,7 @@ struct JJdev : public IFdevice
 //    int loadTest(sGENinstance*, sCKT*);   
     int load(sGENinstance*, sCKT*);   
 #ifdef NEW_FASTLIN
-    int loadRHS(sGENinstance*, sCKT*);   
+    int loadRHS(sGENinstance*, sCKT*, int);   
 #endif
     int setup(sGENmodel*, sCKT*, int*);  
 //    int unsetup(sGENmodel*, sCKT*);

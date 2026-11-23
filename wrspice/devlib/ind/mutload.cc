@@ -48,6 +48,7 @@ Authors: 1985 Thomas L. Quarles
 #include "inddefs.h"
 
 
+
 //
 // THe mutuals MUST be loaded BEFORE the inductors.
 //
@@ -145,20 +146,20 @@ MUTdev::load(sGENinstance *in_inst, sCKT *ckt)
 #ifdef NEW_FASTLIN
 
 int
-MUTdev::loadRHS(sGENinstance *in_inst, sCKT *ckt)
+MUTdev::loadRHS(sGENinstance *in_inst, sCKT *ckt, int)
 {
-    if (ckt->CKTmode & MODEDC)
-        return (OK);
-
-    (void)in_inst;
-    /*
     sMUTinstance *inst = (sMUTinstance*)in_inst;
 
-    if (ckt->CKTmode & MODEINITTRAN) {
+    double factor = inst->MUTfactor;
+    if (factor == 0.0) {
+        factor = inst->MUTcoupling *
+            sqrt(inst->MUTind1->INDinduct * inst->MUTind2->INDinduct);
+        inst->MUTfactor = factor;
     }
-    else if (ckt->CKTmode & (MODEINITFLOAT | MODEINITPRED)) {
-    }
-    */
+    *(ckt->CKTstate0 + inst->MUTind1->INDflux) +=
+        factor * *(ckt->CKTrhsOld + inst->MUTind2->INDbrEq);
+    *(ckt->CKTstate0 + inst->MUTind2->INDflux) +=
+        factor * *(ckt->CKTrhsOld + inst->MUTind1->INDbrEq);
 
     return (OK);
 }

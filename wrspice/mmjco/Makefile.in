@@ -29,10 +29,12 @@ endif
 CCFILES = mmjco.cc mmjco_cmds.cc mmjco_tempr.cc mmjco_tscale.cc
 CCOBJS = $(CCFILES:.cc=.o)
 
-
-mmjco: ./cmpfit-1.4/libmpfit.a libmmjco.a main.cc
-	$(CXX) $(CFLAGS) $(INCLUDE) -o mmjco main.cc -L. -lmmjco $(GSL) \
+mmjco: main.o ./cmpfit-1.4/libmpfit.a libmmjco.a
+	$(LINKCC) -o mmjco main.o -L. -lmmjco $(GSL) \
  -lgsl -lgslcblas ../../xt_base/lib/miscutil.a -L./cmpfit-1.4 -lmpfit -lm
+
+main.o: main.cc
+	$(CXX) $(CFLAGS) $(INCLUDE) -o main.o main.cc -c
 
 libmmjco.a: $(CCOBJS)
 	ar -cr libmmjco.a $(CCOBJS)

@@ -1213,19 +1213,28 @@ sCKT::load(bool noclear)
 #ifdef NEW_FASTLIN
 
 int
-sCKT::loadRHS()
+sCKT::loadRHS(int call)
 {
+#ifdef FL_DEBUG
+    // These aren't checked for in sub-functions.
+    if (CKTmode & (MODEDC | MODEINITTRAN)) {
+        printf("loadRHS: bad CKTmode\n");
+        return (E_PANIC);
+    }
+    if (!(CKTmode & (MODEINITFLOAT | MODEINITPRED))) {
+        printf("loadRHS: bad CKTmode #2\n");
+        return (E_PANIC);
+    }
+#endif
     double startTime = OP.seconds();
     int size = CKTmatrix->spGetSize(1);
     memset(CKTrhs, 0, (size+1)*sizeof(double));
 
-    CKTchargeCompNeeded =
-        ((CKTmode & (MODEAC | MODETRAN | MODEINITSMSIG)) ||
-            ((CKTmode & MODETRANOP) && (CKTmode & MODEUIC))) ? 1 : 0;
+    CKTchargeCompNeeded = true;
     CKTextPrec = CKTcurTask->TSKextPrec;
 
     bool tchk = CKTtrapCheck;
-    CKTtrapCheck = tchk && (CKTmode & MODEINITFLOAT) && (CKTmode & MODETRAN);
+    CKTtrapCheck = tchk && (CKTmode & MODEINITFLOAT);
     CKTtrapBad = false;
 
     // Mutual inductors must be loaded before the inductor devices. 
@@ -1239,7 +1248,7 @@ sCKT::loadRHS()
         for (sGENmodel *dm = CKTmutModels; dm; dm = dm->GENnextModel) {
             for (sGENinstance *d = dm->GENinstances; d;
                     d = d->GENnextInstance) {
-                DEV.device(muttype)->loadRHS(d, this);
+                DEV.device(muttype)->loadRHS(d, this, call);
             }
         }
     }
@@ -1251,9 +1260,7 @@ sCKT::loadRHS()
         for (sGENmodel *dm = m; dm; dm = dm->GENnextModel) {
             for (sGENinstance *d = dm->GENinstances; d;
                     d = d->GENnextInstance) {
-                int error = DEV.device(m->GENmodType)->loadRHS(d, this);
-                if (error == LOAD_SKIP_FLAG)
-                    break;
+                int error = DEV.device(m->GENmodType)->loadRHS(d, this, call);
                 if (error) {
                     CKTtrapCheck = tchk;
                     return (error);
@@ -1261,10 +1268,11 @@ sCKT::loadRHS()
             }
         }
     }
+    CKTtrapCheck = tchk;
+
     double tp = OP.seconds() - startTime;
     CKTstat->STATloadTime += tp;
-    if (!(CKTmode & MODEDC) && (CKTmode & MODETRAN))
-        CKTstat->STATtranLoadTime += tp;
+    CKTstat->STATtranLoadTime += tp;
     return (OK);
 }
 

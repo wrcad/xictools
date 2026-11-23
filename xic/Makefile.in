@@ -310,19 +310,17 @@ bin/sa-filetool: bin/sa-filetool.o $(FT_LIBS)
   -lm -lz $(LIBDL) $(STDCLIB)
 	rm -f bin/sa-filetool.o
 
-bin/wrencode: bin/cryptmain.cc src/parser/parser.a $(BASE)/lib/miscutil.a
-	$(LINKCC) $(CFLAGS) -o bin/wrencode $(INCLUDE) -DENCODING \
-  bin/cryptmain.cc src/parser/parser.a $(BASE)/lib/miscutil.a $(STDCLIB) \
-  $(WINPTHREADFIX)
+bin/wrencode: bin/wrencode.o src/parser/parser.a $(BASE)/lib/miscutil.a
+	$(LINKCC) -o bin/wrencode bin/wrencode.o \
+  src/parser/parser.a $(BASE)/lib/miscutil.a $(STDCLIB) $(WINPTHREADFIX)
 
-bin/wrdecode: bin/cryptmain.cc src/parser/parser.a $(BASE)/lib/miscutil.a
-	$(LINKCC) $(CFLAGS) -o bin/wrdecode $(INCLUDE) bin/cryptmain.cc \
-  src/parser/parser.a $(BASE)/lib/miscutil.a  $(STDCLIB) $(WINPTHREADFIX)
+bin/wrdecode: bin/wrdecode.o src/parser/parser.a $(BASE)/lib/miscutil.a
+	$(LINKCC) -o bin/wrdecode bin/wrdecode.o \
+  src/parser/parser.a $(BASE)/lib/miscutil.a $(STDCLIB) $(WINPTHREADFIX)
 
-bin/wrsetpass: bin/cryptmain.cc src/parser/parser.a $(BASE)/lib/miscutil.a
-	$(LINKCC) $(CFLAGS) -o bin/wrsetpass $(INCLUDE) -DENCODING \
-  -DSETPASS bin/cryptmain.cc src/parser/parser.a $(BASE)/lib/miscutil.a \
-  $(STDCLIB) $(WINPTHREADFIX)
+bin/wrsetpass: bin/wrsetpass.o src/parser/parser.a $(BASE)/lib/miscutil.a
+	$(LINKCC) -o bin/wrsetpass bin/wrsetpass.o \
+  src/parser/parser.a $(BASE)/lib/miscutil.a $(STDCLIB) $(WINPTHREADFIX)
 
 #######################################################################
 ####### Recursively generate libraries ################################
@@ -423,6 +421,18 @@ bin/sa-filetool.o: bin/sa-filetool.cc
 	$(CXX) $(CFLAGS) $(INCLUDE) $(MOZYINC) \
   -DTIMELIM=`$(BASE)/util/timegen 3` -c $*.cc -o $*.o
 
+bin/wrencode.o: bin/cryptmain.cc
+	$(CXX) $(CFLAGS) $(INCLUDE) -DENCODING bin/cryptmain.cc -c \
+  -o bin/wrencode.o
+ 
+bin/wrdecode.o: bin/cryptmain.cc
+	$(CXX) $(CFLAGS) $(INCLUDE) bin/cryptmain.cc -c \
+  -o bin/wrdecode.o
+ 
+bin/wrsetpass.o: bin/cryptmain.cc
+	$(CXX) $(CFLAGS) $(INCLUDE) -DENCODING -DSETPASS bin/cryptmain.cc -c \
+  -o bin/wrsetpass.o
+ 
 DARGS = \
   -DBDCODE="\"`date +%m%d%y-%H%M%S`"\" \
   -DPREFIX="\"$(prefix)\"" \
