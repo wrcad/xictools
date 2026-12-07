@@ -1498,7 +1498,7 @@ whole path:
 variable in the environment.  This can be set in your {\cb Command
 Prompt} window by giving a command like
 \begin{quote}\vt
-PATH=%PATH%;c:\usr\local\xictools\bin
+PATH=\%PATH\%;c:$\backslash$usr$\backslash$local$\backslash$xictools$\backslash$bin
 \end{quote}
 or the {\vt PATH} can be set from the {\cb Control Panel} (the
 procedure is described below for Windows 8).}

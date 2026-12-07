@@ -22,7 +22,7 @@ import::
 	@../../mozy/bin/hlp2latex -p ../help -d WRspice -d OpenAccess .
 
 manual::
-	@sed -e "s/@RELEASE@/`../release.sh wrspice`/" \
+	@sed -e "s/@RELEASE@/`../release.sh`/" \
   -e "s/@DATE@/`date +'%B %-d, %Y'`/" < wrsmanual.sed > wrsmanual.tex
 	latex wrsmanual.tex
 	-@rm wrsmanual.tex
@@ -31,7 +31,7 @@ index::
 	makeindex wrsmanual.idx
 
 html::
-	@sed -e "s/@RELEASE@/`../release.sh wrspice`/" \
+	@sed -e "s/@RELEASE@/`../release.sh`/" \
   -e "s/@DATE@/`date +'%B %-d, %Y'`/" < wrsmanual.sed > wrsmanual.tex
 	latex2html -image_type png -local_icons -no_math -html_version \
   3.2,math wrsmanual
@@ -41,16 +41,16 @@ html::
 	    sed -e "s/0*This page intentionally left blank.//" < zzztmp > $$a; \
 	    unlink zzztmp; \
 	done
-	@tar czf wrsmanual-html-`../release.sh wrspice`.tar.gz wrsmanual
+	@tar czf wrsmanual-html-`../release.sh`.tar.gz wrsmanual
 	-@rm wrsmanual.tex
 
 ps::
-	dvips -o wrsmanual-`../release.sh wrspice`.ps wrsmanual.dvi
-	-@rm -f wrsmanual-`../release.sh wrspice`.ps.gz
-	@gzip wrsmanual-`../release.sh wrspice`.ps
+	dvips -o wrsmanual-`../release.sh`.ps wrsmanual.dvi
+	-@rm -f wrsmanual-`../release.sh`.ps.gz
+	@gzip wrsmanual-`../release.sh`.ps
 
 pdf::
-	dvipdf wrsmanual.dvi wrsmanual-`../release.sh wrspice`.pdf
+	dvipdf wrsmanual.dvi wrsmanual-`../release.sh`.pdf
 
 clean distclean::
 	-@rm -rf *.log *.aux *.ilg *.ind *.dvi wrsmanual *.gz *.pdf *.tex

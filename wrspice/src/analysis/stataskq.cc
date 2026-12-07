@@ -131,11 +131,11 @@ STATanalysis::askQuest(const sCKT *ckt, const sJOB*, int which,
         data->type = IF_INTEGER;
         break;
 #ifdef WITH_THREADS
-    case ST_LOADTHRDS:
+    case ST_RULOADTHRDS:
         value->iValue = stat->STATloadThreads;
         data->type = IF_INTEGER;
         break;
-    case ST_LOOPTHRDS:
+    case ST_RULOOPTHRDS:
         value->iValue = stat->STATloopThreads;
         data->type = IF_INTEGER;
         break;

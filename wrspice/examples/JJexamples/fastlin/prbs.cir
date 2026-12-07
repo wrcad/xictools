@@ -1,0 +1,31 @@
+* FastLin Demo
+
+* Run a fairly big circuit (the RSFQ pseudo-random bit sequencer demo)
+* normally and with FASTLIN and compare stats.
+*
+* The prbs_demo_jj version uses Josephson junctions as inductors, so the
+* circuit contains very few if any inductors.  The prbs_demo version
+* contains the usual complement of inductors.  Which runs faster?  Why?
+ 
+.control
+
+# Uncomment exactly one of these.
+#source ./prbs_demo_jj.cir
+source ./prbs_demo.cir
+
+save time v(23) v(25) v(27) v(29) v(31)
+run
+devcnt
+stats
+plot all
+set fastlin
+set steptype=fixedstep
+set delfixed=1e-13
+run
+devcnt
+stats
+plot all
+unset fastlin
+unset steptype
+unset delfixed
+.endc

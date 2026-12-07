@@ -268,7 +268,8 @@ options
     <tr><td><a href="extprec"><tt>extprec</tt></a></td>
       <td>Use extended precision when solving circuit equations.</td></tr>
     <tr><td><a href="fastlin"><tt>fastlin</tt></a></td>
-      <td>Use the FastLin solver for transient analysis..</td></tr>
+      <td>Use the <a href="fastlinmode"><b>FastLin</b></a> solver for
+      transient analysis.</td></tr>
     <tr><td><a href="forcegmin"><tt>forcegmin</tt></a></td>
       <td>Enforce all nodes mave at least gmin conductivity to
       ground.</td></tr>
@@ -553,7 +554,7 @@ description of each of these variables is provided in \ref{simvars}.
 \multicolumn{3}{|l}{\bf Boolean Parameters}\\ \hline
 {\vt dcoddstep} & \rr Always include range end point in dc sweep.&\\ \hline
 {\vt extprec} & \rr Use extended precision when solving circuit equations.&\\ \hline
-{\vt fastlin} & \rr Use the FastLin solver in transient analysis.&\\ \hline
+{\vt fastlin} & \rr Use the {\bf FastLin} solver in transient analysis.&\\ \hline
 {\vt forcegmin} & \rr Enforce all nodes mave at least gmin conductivity to
   ground.&\\ \hline
 {\vt gminfirst} & \rr Attempt gmin stepping before source stepping.&\\ \hline
@@ -870,8 +871,8 @@ Simulation Option Variables
     <dl>
     <dt><tt>delfixed</tt><dd>
     This can be set to a value used as a fixed time step in transient
-    analysis when the <a href="steptype"><vt steptype></a> option is set
-    to "<tt>fixedstep</tt>".  When not given, the default value is the
+    analysis when the <a href="steptype"><tt>steptype></tt></a> option is
+    set to "<tt>fixedstep</tt>".  When not given, the default value is the
     user time increment set in the current transient analysis.
     </dl>
 
@@ -1667,12 +1668,13 @@ Simulation Option Variables
     <a name="fastlin"></a>
     <dl>
     <dt><tt>fastlin</tt><dd>
-    When set, attempt to use the FastLin solver in transient analysis.
-    For this to work, all devices in the circuit must be linear or
-    Josephson junctions, and a fixed time step must be specified with
-    the <a href="steptype"><tt>steptype></a> option.  This avoids
-    needing to reload the circuit matrix for each iteration and time
-    point which should allow much faster analysis.  This is experimental.
+    When set, attempt to use the <a href="fastlinmode"><b>FastLin</b></a>
+    solver in transient analysis.  For this to work, all devices in the
+    circuit must be linear or Josephson junctions, and a fixed time step
+    must be specified with the <a href="steptype"><tt>steptype></a> option.
+    This avoids needing to reload the circuit matrix for each iteration
+    and time point which allows much faster analysis.
+    </dl>
 
 !! 082015
     <a name="forcegmin"></a>
@@ -2304,7 +2306,7 @@ Simulation Option Variables
     transient analysis.  The time step is constrained to this value and
     is never cut or increased.  If convergence fails, then the run will
     terminate.  The time step is given with the option
-    <a href="delfixed"><tt>delfixed>/tt></a>,
+    <a href="delfixed"><tt>delfixed</tt></a>,
     or if this is not given it defaults to the user time step as given
     in the <a href="tran">transient analysis</a> specification for the
     run.
@@ -2439,7 +2441,7 @@ for other models.
 \index{delfixed variable}
 \item{\et delfixed}\\
 This can be set to a value used as a fixed time step in transient
-analysis when the {\vt steptype} option is set to ``{\vt fixedstep)''.
+analysis when the {\vt steptype} option is set to ``{\vt fixedstep}''.
 When not given, the default value is the user time increment set in
 the current transient analysis.
 
@@ -3049,12 +3051,12 @@ the examples for more information.
 % 051726
 \index{fastlin variable}
 \item{\et fastlin}\\
-When set, attempt to use the FastLin solver in transient analysis.
+When set, attempt to use the {\bf FastLin} solver in transient analysis.
 For this to work, all devices in the circuit must be linear or
 Josephson junctions, and a fixed time step must be specified with
 the {\vt steptype>} option.  This avoids needing to reload the circuit
-matrix for each iteration and time point which should allow much faster
-analysis. {\bf This is experimental}.
+matrix for each iteration and time point which allows much faster
+analysis.
 
 % 082015
 \index{forcegmin variable}

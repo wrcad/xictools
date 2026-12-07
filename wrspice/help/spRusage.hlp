@@ -37,8 +37,8 @@ stats
 !!REDIRECT equations    rusage#equations
 !!REDIRECT fillin       rusage#fillin
 !!REDIRECT involcxswitch rusage#involcxswitch
-!!# conflict #!!REDIRECT loadthrds      rusage#loadthrds
-!!# conflict #!!REDIRECT loopthrds      rusage#loopthrds
+!!REDIRECT ruloadthrds  rusage#loadthrds
+!!REDIRECT ruloopthrds  rusage#loopthrds
 !!REDIRECT matsize      rusage#matsize
 !!REDIRECT nonzero      rusage#nonzero
 !!REDIRECT pagefaults   rusage#pagefaults
@@ -176,9 +176,9 @@ rusage command
       <td>Fill-in terms from decomposition.</td></tr>
     <tr><td><a href="involcxswitch"><tt>involcxswitch</tt></a></td>
       <td>Involuntary context switches during analysis.</td></tr>
-    <tr><td><a href="loadthrds"><tt>loadthrds</tt></a></td>
+    <tr><td><a href="ruloadthrds"><tt>ruloadthrds</tt></a></td>
       <td>Number of device loading helper threads.</td></tr>
-    <tr><td><a href="loopthrds"><tt>loopthrds</tt></a></td>
+    <tr><td><a href="ruloopthrds"><tt>ruloopthrds</tt></a></td>
       <td>Number of repetitive analysis helper threads.</td></tr>
     <tr><td><a href="matsize"><tt>matsize</tt></a></td>
       <td>Matrix size.</td></tr>
@@ -335,9 +335,9 @@ rusage command
     this is the total for all threads.
     </dl>
 
-    <a name="loadthrds"></a>
+    <a name="ruloadthrds"></a>
     <dl>
-    <dt><tt>loadthrds</tt><dd>
+    <dt><tt>ruloadthrds</tt><dd>
     Report the number of <a href="spthreads">threads</a> used for
     device evaluation and matrix loading during the most recent dc
     (including operating point) or transient analysis.  This would be
@@ -346,9 +346,9 @@ rusage command
     during the analysis, but is the number of threads actually used.
     </dl>
 
-    <a name="loopthrds"></a>
+    <a name="ruloopthrds"></a>
     <dl>
-    <dt><tt>loopthrds</tt><dd>
+    <dt><tt>ruloopthrds</tt><dd>
     Report the number of <a href="spthreads">threads</a> in use for
     repetitive analysis in the most recent analysis run.  This would
     be at most the value of the <a
@@ -531,8 +531,8 @@ time.&\\ \hline
 {\vt equations} & \rr Circuit equations.&\\ \hline
 {\vt fillin} & \rr Fill-in terms from decomposition.&\\ \hline
 {\vt involcxswitch} & \rr Involuntary context switches during analysis.&\\ \hline
-{\vt loadthrds} & \rr Number of device loading helper threads.&\\ \hline
-{\vt loopthrds} & \rr Number of repetitive analysis helper threads.&\\ \hline
+{\vt ruloadthrds} & \rr Number of device loading helper threads.&\\ \hline
+{\vt ruloopthrds} & \rr Number of repetitive analysis helper threads.&\\ \hline
 {\vt matsize} & \rr Matrix size.&\\ \hline
 {\vt nonzero} & \rr Number of nonzero matrix entries.&\\ \hline
 {\vt pagefaults} & \rr Number of page faults during analysis.&\\ \hline
@@ -644,16 +644,16 @@ This provides the number of involuntary context switches seen during
 the last analysis.  If multiple threads are being used, this is the
 total for all threads.
 
-\item{\vt loadthrds}\\
-\index{rusage command!loadthrds}
+\item{\vt ruloadthrds}\\
+\index{rusage command!ruloadthrds}
 Report the number of threads used for device evaluation and matrix
 loading during the most recent dc (including operating point) or
 transient analysis.  This would be at most the value of the {\et
 loadthrds} option variable in effect during the analysis, but is the
 number of threads actually used.
 
-\item{\vt loopthrds}\\
-\index{rusage command!loopthrds}
+\item{\vt ruloopthrds}\\
+\index{rusage command!ruloopthrds}
 Report the number of threads in use for repetitive analysis in the
 most recent analysis run.  This would be at most the value of the {\et
 loopthrds} option variable in effect during the analysis, but is the

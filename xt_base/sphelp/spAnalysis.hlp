@@ -25,6 +25,7 @@ multidc
 .sens
 .tf
 .tran
+fastlinmode
 
 
 !! format.tex 092711
@@ -2052,7 +2053,11 @@ function analysis.
 !!SEEALSO
 analyses
 
-!! format.tex 051422
+!!REDIRECT uic      .tran#uic
+!!REDIRECT scroll   .tran#scroll
+!!REDIRECT segment  .tran#segment
+
+!! format.tex 120426
 !!KEYWORD
 .tran
 !!TITLE
@@ -2147,6 +2152,7 @@ Transient Analysis
     use the old limit of (<i>tstop</i>-<i>tstart</i>)/50.
     </ol>
 
+    <a name="uic"></a>
     <p>
     The <tt>uic</tt> keyword (use initial conditions) is an optional
     specification which indicates that the user does not want
@@ -2157,9 +2163,10 @@ Transient Analysis
     proceeds with the analysis.  If an <a href=".ic"><tt>.ic</tt></a>
     line has been given, then the node voltages on the <tt>.ic</tt>
     line are used to compute the initial conditions for the devices. 
-    See the description of the <tt>.ic</tt> line for its
-    interpretation when <tt>uic</tt> is not specified.
+    See the description of the <a href=".ic"><tt>.ic</tt></a> line
+    for its interpretation when <tt>uic</tt> is not specified.
 
+    <a name="scroll"></a>
     <p>
     The <tt>scroll</tt> keyword is useful in the <a
     href="tran"><b>tran</b></a> command in interactive mode.  If the
@@ -2168,6 +2175,7 @@ Transient Analysis
     command or interrupt.  The time range of data <i>tstop -
     tstart</i> behind the current time is retained in the plot.
  
+    <a name="segment"></a>
     <p>
     If the <tt>segment</tt> keyword is given, along with a character
     string token <i>base</i> and real value <i>delta</i>, individual
@@ -2292,52 +2300,6 @@ compute the initial conditions for the devices.  See the description
 of the {\vt .ic} line (\ref{icline}) for its interpretation when {\vt
 uic} is not specified.
 
-If Josephson junctions are present in the circuit, if {\vt uic} is not
-given, the operating point is computed taking the Josephson junctions
-as shorted (actually, a resistance of 1uV/Ic).  After this, the
-Josephson junctions will be given any specified initial voltage and
-phase (or these will be reset to exactly zero with no initial
-conditions given).  Thus, the Josephson junctions are always ``{\vt
-uic}'', but the circuit is not in {\vt uic} mode unless {\vt uic} is
-actually given in the transient analysis command.
-
-In addition, with Josephson junctions present the value of current
-flowing through all inductors in the circuit is reset to zero before
-transient analysis and after the operating point is calculated.  This
-is required to enforce the flux and Josephson phase relationship
-around loops of Josephson junctions and inductors.  The algorithm
-requires that both phase and flux start at zero, and evolve acording
-to the forces applied by the rest of the circuit.
-
-In 3.2.11 and earlier releases, the presence of Josephson junctions
-would automatically cause simulation in {\vt uic} mode.  as if ``{\vt
-uic}'' was included in the {\vt tran} command.  In releases after
-3.2.11, the presence of Josephson junctions does not automatically
-specify {\vt uic} mode.  Instead, as with simulations without
-Josephson junctions, a dc operating point calculation is performed to
-obtain the initial node voltages, which are used as the starting point
-for transient analysis.  If Josephson junctions are present, the
-calculated inductor currents are zeroed before transient analysis
-starts, which is a technical requirement for maintaining the
-flux/phase relationship in JJ/inductor loops.
-
-If a circuit containing Josephson junctions has all sources with a
-time=0 value of zero, then it is possible to give {\vt uic} explicitly
-in the {\vt tran} command line.  This will avoid the dc operating
-point analysis, and therefor perhaps simulate slightly faster.
-
-If a circuit has sources that have nonzero time=0 values, it is not
-recommended to give {\vt uic}, though it will typically work. 
-Effectively, there is a large initial transient, which may initialize
-multi-valued Josephson circuits into an unexpected mode, or produce
-other undesirable effects.
-
-The advantage of the present non-uic approach when simulating with
-Josephson junctions is that it facilitates simulating hybrid
-semiconductor/superconductor circuits.  In this case, a dc operating
-point calculation is generally needed to initialize the semiconductor
-circuitry.
-
 The {\vt scroll} keyword is useful in the {\cb tran} command in
 interactive mode.  If the {\vt scroll} keyword is given, the
 simulation will continue indefinitely, until stopped by a {\cb stop}
@@ -2386,4 +2348,309 @@ varies in a simulation.
 
 !!SEEALSO
 analyses
+fastlinmode
+
+!!KEYWORD
+fastlinmode
+!!TITLE
+<b>FastLin</b>:  Fast Linear/Josephson Transient Analysis Mode
+!!HTML 
+    <b>FastLin</b> is a transient analysis operating mode that greatly
+    speeds up the simulation of circuits consisting of linear devices and
+    subgap-operated Josephson junctions.  Although Josephson junctions are
+    infamously nonlinear, when operated below the gap potential, which is
+    true for single flux quantum (SFQ) and adiabatic quantum flux parametron
+    (AQFP) logic, there is a technique where the Josephson junction can be
+    included within the linear solver framework, so that the large available
+    increase in simulation speed can apply to complex logic circuits of
+    these types.
+
+    <p>
+    To understand how <b>FastLin</b> accelerates simulation of linear
+    circuits, consider the basic SPICE circuit equation set
+
+    <blockquote>
+    <i>Ax = b</i>
+    </blockquote>
+
+    The <i>A</i> matrix is a linearized representation of the circuit
+    equations for a particular circuit state, using a modified nodal
+    analysis (MNA) formulation.  The MNA formulation allows voltage sources
+    and inductors, neither of which can be expressed as an effective
+    conductance, to be included in the same framework.  For these devices,
+    an additional dimension is added to the <i>A</i> matrix for each device,
+    which represents the branch current through the device.  The <i>x</i>
+    vector contains the unknown values for the circuit node voltages, plus
+    the unknown branch currents for inductors and voltage sources.  The
+    <i>b</i> vector contains source currents or voltages, and terms that
+    represent derivatives of nonliner elements and past history.
+
+    <p>
+    To run a transient analysis, the simulator steps through the time
+    points where output is to be computed, and performs Newton-Raphson
+    iterations until a solution is found for <i>x</i> with a given
+    tolerance. Thus, there are two iterations at least for each time point.
+    For each itertion, the simulator has to
+    <blockquote>
+    <ol>
+    <li>Run the device models for each device at the present circuit state.
+    <li>Load the model results into the <i>A</i> matrix and the <i>b</i>
+    vector.
+    <li>Use LU factorization to effectively invert the <i>A</i> matrix.
+    <li>Effectively multiply the inverted matrix by the <i>b</i> vector
+    to obtain the solution.
+    <li>Compare with the previous solution, and repeat the steps above if
+    there is no previous solution (true for the first run at a new time
+    point) or the comparison reveals a difference larger than a tolerance.
+    </ol>
+    </blockquote>
+
+    <p>
+    This is a LOT of work!  Unfortunately, for general circuits containing
+    nonlinear devices, there are no short cuts.  However, consider the case
+    where all devices in the circuit are linear.  Linear devices are
+    <blockquote>
+    <ul>
+    <li>Linear resistors, capacitors, inductors, mutual inductors.
+    <li>Independent sources of any kind.
+    <li>Dependent sources with linear transfer characteristics.
+    <li>Transmission lines.
+    </ul>
+    </blockquote>
+
+    <p>
+    Consider the case where our circuit contains only these devices.  Let
+    us suppose that all time points are equally spaced.  One can see that
+    in this case the <i>A</i> matrix is constant, so it only has to be
+    created once, instead of at every iteration.  It can also be seen that
+    only one iteration is needed, the second iteration will be the same
+    result as the first, trivially signifying completion.  So we cut the
+    total iteration count by a factor of two.  Finally, one can see that
+    since <i>A</i> is constant, its inverse is constant too, so the LU
+    factorization only needs to be done once instead of at every iteration.
+    By simplifying the simulation loop in this manner, ultra-fast
+    simulation is achieved for linear circuits.
+
+    <p>
+    The DC operating point analysis and the initial transient time point
+    are run normally.  This includes the case where the "use initial
+    conditions" (uic) flag is set for the transient analysis, in which case
+    operating point DC analysis is skipped and the user-set initial
+    conditions are employed at the first time point.  For the second and
+    subsequent time points, the <b>FastLin</b> loop described above is
+    used.  Initially, the LU factored <i>A</i> matrix is saved for future
+    use.  At each time point, the device load function is called for each
+    device, which evaluates the device equations and loads resulting values
+    into the <i>b</i> vector.  This is a simplified version of the normal
+    load function, which skips computing and setting values in the <i>A</i>
+    matrix and other operations which do not apply.  Next, the sparse
+    matrix solve opertion is invoked for the saved <i>A</i> matrix with the
+    current <i>b</i> vector, which yields the solution vector (node
+    voltages and branch currents) at the current time point.  Some of these
+    values are saved for output.  Next, the time step is incremented and
+    the load function is called again, but performs slightly different
+    opertions to set up after the time change.  The operations are repeated
+    until the simulation is ended.
+
+    <p>
+    The device load function for Josephson junctions used in <b>FastLin</b>
+    has a second difference from the function used in normal mode.  We add
+    a current to the <i>b</i> vector which approximates the current induced
+    by the derivative term normally saved in the <i>A</i> matrix which
+    multiplies device voltage when evaluated.  We obtain this estimate from
+    the phase integrator, which is used to compute the junction phase as
+    the transient analysis progresses.  If <i>crhs</i> is the value
+    normally loded into the <i>b</i> vector (a current), we instead load
+    <i>crhs + delrhs</i>, where
+    <blockquote>
+    <i>delrhs = (phi - phi_last)*Ic*cos(phi)/(2*pi)</i>
+    </blockquote>
+    This is the "magic" that enables <b>FastLin</b> with Josephson
+    junctions.
+
+    <p>
+    There are three option variables that must be set to run with
+    <b>FastLin</b>.  As with other option variables, these can be set in
+    one of two ways.  First, they can be set on a
+    <a href=".options"><tt>.options</tt></a> line in the circuit
+    description.  Second, they
+    can be activated with the <a href="set"><b>set</b></a> command from
+    the command line, or from a script which initiates simulation.
+    <ol>
+    <li>The boolean option <a href="fastlin"><tt>fastlin</tt></a> must
+    be set.  This enables the <b>FastLin</b>-specific versions of the
+    internal loading commands and similar.
+    <blockquote>
+        <tt>set fastlin</tt>
+    </blockquote>
+    <li>The <a href="steptype"><tt>steptype</tt></a> option must be set
+    to "<tt>fixedstep</tt>".  This forces the simulator to use a fixed
+    time step during transient analysis, which is necessary as the
+    <i>A</i> matrix would not be constant if the time step varied.
+    <blockquote>
+        <tt>set steptype=fixedstep</tt>
+    </blockquote>
+    <li>The real-valued option <a href="delfixed"><tt>delfixed</tt></a>
+    must be set to a time increment to step by which makes sense for
+    the circuit.  This may require some experimentation.  The value 0.1pS
+    is a decent starting guess and is good for most digital processes.
+    Smaller times run more slowly but likely give higher accuracy.  Larger
+    steps have the opposite effect, and at some point results become
+    excremental, so beware.
+    <blockquote>
+        <tt>set delfixed=1e-13</tt>
+    </blockquote>
+    </ol>
+
+    <p>
+    It is instructive to use the <a href="stats"><b>stats</b></a> command
+    and compare the statistics between <b>FastLin</b> and a normal run of
+    a circuit.  In <b>FastLin</b>, the three components that dominate are
+    <tt>loadtime</tt>, <tt>solvetime</tt>, and <tt>tranouttime</tt>, which
+    are the device evaluation times, the matrix solve time, and the output
+    processing time, respectively.  Presently, the <tt>tranloadtime</tt>
+    dominates these, and as this consists entirely of memory access,
+    interpolation, and data copying, it suggests that there is still
+    considerable room for improvement of total run time.
+!!LATEX fastlinmode format.tex
+{\bf FastLin} is a transient analysis operating mode that greatly speeds up
+the simulation of circuits consisting of linear devices and subgap-operated
+Josephson junctions.  Although Josephson junctions are infamously
+nonlinear, when operated below the gap potential, which is true for single
+flux quantum (SFQ) and adiabatic quantum flux parametron (AQFP) logic,
+there is a technique where the Josephson junction can be included within
+the linear solver framework, so that the large available increase in
+simulation speed can apply to complex logic circuits of these types.
+
+To understand how {\bf FastLin} accelerates simulation of linear circuits,
+consider the basic SPICE circuit equation set
+\begin{quote}
+$Ax = b$
+\end{quote}
+
+The {\it A} matrix is a linearized representation of the circuit equations
+for a particular circuit state, using a modified nodal analysis (MNA)
+formulation.  The MNA formulation allows voltage sources and inductors,
+neither of which can be expressed as an effective conductance, to be
+included in the same framework.  For these devices, an additional
+dimension is added to the {\it A} matrix for each device, which represents
+the branch current through the device.  The {\it x} vector contains the
+unknown values for the circuit node voltages, plus the unknown branch
+currents for inductors and voltage sources.  The {\it b} vector contains
+source currents or voltages, and terms that represent derivatives of
+nonliner elements and past history.
+
+To run a transient analysis, the simulator steps through the time points
+where output is to be computed, and performs Newton-Raphson iterations
+until a solution is found for {\it x} with a given tolerance. Thus, there
+are two iterations at least for each time point.  For each itertion, the
+simulator has to
+\begin{quote}
+\begin{enumerate}
+\item{Run the device models for each device at the present circuit state.}
+\item{Load the model results into the {\it A} matrix and the {\it b}
+vector.}
+\item{Use LU factorization to effectively invert the {\it A} matrix.}
+\item{Effectively multiply the inverted matrix by the {\it b} vector
+to obtain the solution.}
+\item{Compare with the previous solution, and repeat the steps above if
+there is no previous solution (true for the first run at a new time
+point) or the comparison reveals a difference larger than a tolerance.}
+\end{enumerate}
+\end{quote}
+
+This is a LOT of work!  Unfortunately, for general circuits containing
+nonlinear devices, there are no short cuts.  However, consider the case
+where all devices in the circuit are linear.  Linear devices are
+\begin{quote}
+\begin{itemize}
+\item{Linear resistors, capacitors, inductors, mutual inductors.}
+\item{Independent sources of any kind.}
+\item{Dependent sources with linear transfer characteristics.}
+\item{Transmission lines}
+\end{itemize}
+\end{quote}
+
+Consider the case where our circuit contains only these devices.  Let us
+suppose that all time points are equally spaced.  One can see that in this
+case the {\it A} matrix is constant, so it only has to be created once,
+instead of at every iteration.  It can also be seen that only one
+iteration is needed, the second iteration will be the same result as the
+first, trivially signifying completion.  So we cut the total iteration
+count by a factor of two.  Finally, one can see that since {\it A} is
+constant, its inverse is constant too, so the LU factorization only needs
+to be done once instead of at every iteration.  By simplifying the
+simulation loop in this manner, ultra-fast simulation is achieved for
+linear circuits.
+
+The DC operating point analysis and the initial transient time point are
+run normally.  This includes the case where the ``use initial conditions''
+<a href="uic">(uic) flag</a> is set for the transient analysis, in which
+case operating point DC analysis is skipped and the user-set initial
+conditions are employed at the first time point.  For the second and
+subsequent time points, the {\bf FastLin} loop described above is used.
+Initially, the LU factored {\it A} matrix is saved for future use.  At
+each time point, the device load function is called for each device, which
+evaluates the device equations and loads resulting values into the
+{\it b} vector.  This is a simplified version of the normal load function,
+which skips computing and setting values in the {\it A} matrix and other
+operations which do not apply.  Next, the sparse matrix solve opertion is
+invoked for the saved {\it A} matrix with the current {]it b} vector,
+which yields the solution vector (node voltages and branch currents) at
+the current time point.  Some of these values are saved for output.  Next,
+the time step is incremented and the load function is called again, but
+performs slightly different opertions to set up after the time change.
+The operations are repeated until the simulation is ended.
+
+The device load function for Josephson junctions used in {\bf FastLin} has
+a second difference from the function used in normal mode.  We add a
+current to the {\it b} vector which approximates the current induced by
+the derivative term normally saved in the {\it A} matrix which multiplies
+device voltage when evaluated.  We obtain this estimate from the phase
+integrator, which is used to compute the junction phase as the transient
+analysis progresses.  If {\it crhs} is the value normally loaded into the
+{\it b} vector (a current), we instead load {\it crhs + delrhs}, where
+\begin{quote}
+$delrhs = (phi - phi_prev)*Ic*cos(phi)/(2*pi)$
+\end{quote}
+This is the ``magic'' that enables {\bf FastLin} with Josephson junctions.
+
+There are three option variables that must be set to run with {\bf FastLin}.
+As with other option variables, these can be set in one of two ways.  First,
+they can be set on a {\vt .options} line in the circuit description.
+Second, they can be activated with the {\cb set} command from the command
+line, or from a script which initiates simulation.
+\begin{enumerate}
+\item{The boolean option {\vt fastlin} must be set.  This enables the
+{\bf FastLin}-specific versions of the internal loading commands and
+similar.
+\begin{quote}\vt
+    set fastlin
+\end{quote} }
+\item{The {\vt steptype} option must be set to ``{\vt fixedstep}''.  This
+forces the simulator to use a fixed time step during transient analysis,
+which is necessary as the {\it A} matrix would not be constant if the time
+step varied.
+\begin{quote}\vt
+    set steptype=fixedstep
+\end{quote} }
+\item{The real-valued option {\vt delfixed} must be set to a time increment
+to step by which makes sense for the circuit.  This may require some
+experimentation.  The value 0.1pS is a decent starting guess and is good
+for most digital processes.  Smaller times run more slowly but likely give
+higher accuracy.  Larger steps have the opposite effect, and at some point
+results become excremental, so beware.
+\begin{quote}\vt
+    set delfixed=1e-13
+\end{quote} }
+\end{enumerate}
+
+It is instructive to use the {\cb stats} command and compare the statistics
+between {\bf FastLin} and a normal run of a circuit.  In {\bf FastLin}, the
+three components that dominate are {\vt loadtime}, {\vt solvetime}, and
+{\vt tranouttime}, which are the device evaluation times, the matrix solve
+time, and the output processing time, respectively.  Presently, the
+{\vt tranloadtime} dominates these, and as this consists entirely of memory
+access, interpolation, and data copying, it suggests that there is still
+considerable room for improvement of total run time.
 

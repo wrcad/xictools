@@ -41,6 +41,7 @@ chmod 644 $top/$toolroot/$appdir/bin/wrspice.sh
 examples=$top/$toolroot/$appdir/examples
 $utod $examples/*
 $utod $examples/JJexamples/*
+$utod $examples/JJexamples/fastlin/*
 $utod $examples/JJexamples_old/*
 
 help=$top/$toolroot/$appdir/help

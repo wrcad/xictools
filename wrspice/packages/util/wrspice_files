@@ -71,6 +71,15 @@ shuttle.cir \
 sk03.cir \
 sk.cir"
 
+fastlin="\
+jj1.cir \
+jj2.cir \
+lc.cir \
+lcr.cir \
+prbs.cir \
+prbs_demo_jj.cir \
+prbs_demo.cir"
+
 JJexamples_old="\
 ex8.cir \
 exjjintr.cir \
@@ -258,6 +267,8 @@ docs)
     echo $docs;;
 examples)
     echo $examples;;
+fastlin)
+    echo $fastlin;;
 JJexamples)
     echo $JJexamples;;
 JJexamples_old)

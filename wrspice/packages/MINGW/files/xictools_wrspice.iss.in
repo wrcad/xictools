@@ -40,6 +40,7 @@ Source: "..\root\usr\local\TOOLROOT\wrspice.current\bin\mmjco.exe"; DestDir: "{a
 
 Source: "..\root\usr\local\TOOLROOT\wrspice.current\examples\*"; DestDir: "{app}\TOOLROOT\wrspice.current\examples"
 Source: "..\root\usr\local\TOOLROOT\wrspice.current\examples\JJexamples\*"; DestDir: "{app}\TOOLROOT\wrspice.current\examples\JJexamples"
+Source: "..\root\usr\local\TOOLROOT\wrspice.current\examples\JJexamples\fastlin*"; DestDir: "{app}\TOOLROOT\wrspice.current\examples\JJexamples\fastlin"
 Source: "..\root\usr\local\TOOLROOT\wrspice.current\examples\JJexamples_old\*"; DestDir: "{app}\TOOLROOT\wrspice.current\examples\JJexamples_old"
 
 Source: "..\root\usr\local\TOOLROOT\wrspice.current\help\*"; DestDir: "{app}\TOOLROOT\wrspice.current\help"

@@ -593,12 +593,17 @@ JJdev::load(sGENinstance *in_inst, sCKT *ckt)
 
 
 #ifdef NEW_FASTLIN
-// Phi0
 #define PHI0        wrsCONSTphi0
 
 int
 JJdev::loadRHS(sGENinstance *in_inst, sCKT *ckt, int call)
 {
+// This is called twice for each time point, call==0 before solve, call==1
+// after solve.  Why can't we call this once only?  Most of the work and
+// actual loading is done with call==0, but setting the state0 values and
+// integrating requires a call==1 call, perhaps because the new voltage
+// and other things are not available until after the solve.
+
     sJJinstance *inst = (sJJinstance*)in_inst;
     sJJmodel *model = (sJJmodel*)inst->GENmodPtr;
     jjstuff js;
@@ -613,66 +618,87 @@ JJdev::loadRHS(sGENinstance *in_inst, sCKT *ckt, int call)
     js.js_vj  = *(ckt->CKTrhsOld + inst->JJposNode) -
             *(ckt->CKTrhsOld + inst->JJnegNode);
 
-    // Old phase for predictor, used below.
-    double op = *(ckt->CKTstate1 + inst->JJphase);
-
     js.js_phi = *(ckt->CKTstate1 + inst->JJphase);
-    double temp = js.js_vj;
+    double vtmp = js.js_vj;
     if (ckt->CKTorder > 1)
-        temp += *(ckt->CKTstate1 + inst->JJvoltage);
-    js.js_phi += js.js_pfac*temp;
+        vtmp += *(ckt->CKTstate1 + inst->JJvoltage);
+    js.js_phi += js.js_pfac*vtmp;
 
     js.js_crhs = 0;
     js.js_dcrt = 0;
     js.js_crt  = inst->JJcriti;
     js.js_gqt  = inst->JJg0;
 
-    double gqt  = js.js_gqt;
-    double crhs = js.js_crhs;
-    double crt  = js.js_crt;
-
-    *(ckt->CKTstate0 + inst->JJvoltage) = js.js_vj;
-    *(ckt->CKTstate0 + inst->JJphase)   = js.js_phi;
-    *(ckt->CKTstate0 + inst->JJconI)    = js.js_ci;
-    // these two for JJask()
-    *(ckt->CKTstate0 + inst->JJcrti)    = js.js_crt;
-    *(ckt->CKTstate0 + inst->JJqpi)     = crhs + gqt*js.js_vj;
-
-#ifdef ASM_SINCOS
-    double si, sctemp;
-    asm("fsincos" : "=t" (sctemp), "=u"  (si) : "0" (js.js_phi));
-    double gcs   = js.js_pfac*crt*sctemp;
-#else
-    double gcs   = js.js_pfac*crt*cos(js.js_phi);
-    double si    = sin(js.js_phi);
+#ifdef JJ_DEBUG
+    printf("%d %e %e %e %e %e\n", call, ckt->CKTtime, js.js_vj,
+        *(ckt->CKTstate1 + inst->JJvoltage), js.js_phi,
+        *(ckt->CKTstate1 + inst->JJphase));
 #endif
 
-    if (model->JJpi) {
-        si = -si;
-        gcs = -gcs;
-    }
-    crt  *= si;
-
-    if (!call) {
-        // The predictor is added to the rhs here, this is the key
-        // element for FASTLIM support of JJs, i.e., instead of
-        // adding a term to the A matrix (making it non-constant) we
-        // add an extrapolated value to the rhs to approximate this.
-        double vprd = (js.js_phi - op)*PHI0_2PI/(2.0*M_PI*ckt->CKTdelta);
-        crhs += crt - gcs*(js.js_vj + vprd);
+    if (call) {
+        *(ckt->CKTstate0 + inst->JJvoltage) = js.js_vj;
+        *(ckt->CKTstate0 + inst->JJphase)   = js.js_phi;
+        *(ckt->CKTstate0 + inst->JJconI)    = js.js_ci;
+        // these two for JJask()
+        *(ckt->CKTstate0 + inst->JJcrti)    = js.js_crt;
+        *(ckt->CKTstate0 + inst->JJqpi)     = js.js_gqt*js.js_vj;
 
         ckt->integrate(inst->JJvoltage, inst->JJdelVdelT);
+    }
+
+    if (!call) {
+        // Old phase for predictor, used below.
+        double op = *(ckt->CKTstate1 + inst->JJphase);
+
         inst->JJdelVdelT = ckt->find_ceq(inst->JJvoltage);
+
+#ifdef ASM_SINCOS
+        double si, co;
+        asm("fsincos" : "=t" (co), "=u"  (si) : "0" (js.js_phi));
+#else
+        double si    = sin(js.js_phi);
+        double co    = cos(js.js_phi);
+#endif
+
+        double crt   = js.js_crt;
+        if (model->JJpi) {
+            // A pi junction flips the sign of the superconducting
+            // current-phase relation to Is = -Ic*sin(phi).
+            crt = -crt;
+        }
+        double gcs   = js.js_pfac*crt*co;
+
+        // The predictor is added to the rhs here, this is the key
+        // element for FASTLIN support of JJs, i.e., instead of
+        // adding a term to the A matrix (making it non-constant) we
+        // add an extrapolated value to the rhs to approximate this.
+        double vprd = (PHI0_2PI/(2.0*M_PI))*(js.js_phi - op)/ckt->CKTdelta;
+        double crhs = crt*si - gcs*(js.js_vj + vprd);
+        // Equivalent block to above, assuming a current delta.
+        //double delrhs = (js.js_phi - op)*crt*co/(2.0*M_PI);
+        //if (ckt->CKTorder > 1)
+        //    delrhs *= 0.5;
+        //double crhs = crt*si - gcs*js.js_vj - delrhs;
+
         crhs += inst->JJdelVdelT*inst->JJcap;
 
         // load rhs vector
-        if (inst->JJphsNode > 0)
+
+        // Note that the phase element is loaded from this device only
+        // so doesn't need a mutex.
+        // We keep phase in the range -2pi - 2pi, with an integer 4pi
+        // modulus.  This preserves phase accuracy for large phase
+        // numbers.
+        if (inst->JJphsNode > 0) {
             *(ckt->CKTrhs + inst->JJphsNode) = js.js_phi +
                 (4*M_PI)* *(int*)(ckt->CKTstate1 + inst->JJphsInt);
+        }
 
         if (inst->JJcontrol) {
-            temp = js.js_dcrt*si;
-            crhs -= temp*js.js_ci;
+            double dcsi = js.js_dcrt*si;
+            if (model->JJpi)
+                dcsi = -dcsi;
+            crhs -= dcsi*js.js_ci;
         }
         if (inst->JJposNode > 0)
             ckt->rhsadd(inst->JJposNode, -crhs);
@@ -683,22 +709,32 @@ JJdev::loadRHS(sGENinstance *in_inst, sCKT *ckt, int call)
 #ifdef NEWLSH
     // Load the shunt resistance implied if vshunt given.
     if (inst->JJlsh > 0.0 && inst->JJgshunt > 1e-12) {
-        *(ckt->CKTstate0 + inst->JJlshFlux) = inst->JJlsh *
-            *(ckt->CKTrhsOld + inst->JJlshBr);
         if (!call) {
-            ckt->integrate(inst->JJlshFlux, inst->JJlshVeq);
+            inst->JJlshReq = ckt->CKTag[0] * inst->JJlsh;
+            inst->JJlshVeq = ckt->find_ceq(inst->JJlshFlux);
             ckt->rhsadd(inst->JJlshBr, inst->JJlshVeq);
+            *(ckt->CKTstate0 + inst->JJlshFlux) = 0;
+        }
+        else {
+            *(ckt->CKTstate0 + inst->JJlshFlux) = inst->JJlsh *
+                *(ckt->CKTrhsOld + inst->JJlshBr);
+            ckt->integrate(inst->JJlshFlux, inst->JJlshVeq);
         }
     }
 #endif
 
 #ifdef NEWLSER
     if (inst->JJlser > 0.0) {
-        *(ckt->CKTstate0 + inst->JJlserFlux) = inst->JJlser *
-            *(ckt->CKTrhsOld + inst->JJlserBr);
         if (!call) {
-            ckt->integrate(inst->JJlserFlux, inst->JJlserVeq);
+            inst->JJlserReq = ckt->CKTag[0] * inst->JJlser;
+            inst->JJlserVeq = ckt->find_ceq(inst->JJlserFlux);
             ckt->rhsadd(inst->JJlserBr, inst->JJlserVeq);
+            *(ckt->CKTstate0 + inst->JJlserFlux) = 0;
+        }
+        else {
+            *(ckt->CKTstate0 + inst->JJlserFlux) = inst->JJlser *
+                *(ckt->CKTrhsOld + inst->JJlserBr);
+            ckt->integrate(inst->JJlserFlux, inst->JJlserVeq);
         }
     }
 #endif
@@ -915,44 +951,53 @@ jjstuff::jj_load(sCKT *ckt, sJJmodel *model, sJJinstance *inst)
     *(ckt->CKTstate0 + inst->JJqpi)     = crhs + gqt*js_vj;
 
 #ifdef ASM_SINCOS
-    double si, sctemp;
-    asm("fsincos" : "=t" (sctemp), "=u"  (si) : "0" (js_phi));
-    double gcs   = js_pfac*crt*sctemp;
+    double si, co;
+    asm("fsincos" : "=t" (co), "=u"  (si) : "0" (js_phi));
 #else
-    double gcs   = js_pfac*crt*cos(js_phi);
+    double co    = cos(js_phi);
     double si    = sin(js_phi);
 #endif
 
     if (model->JJpi) {
-        si = -si;
-        gcs = -gcs;
+        // A pi junction flips the sign of the superconducting
+        // current-phase relation to Is = -Ic*sin(phi).
+        crt = -crt;
     }
-    crt  *= si;
+    double gcs   = js_pfac*crt*co;
 #ifdef NEWJJDC
     if (ckt->CKTmode & MODEDC) {
-        crhs += crt - gcs*js_phi;
+        crhs += crt*si - gcs*js_phi;
         gqt  = gcs;
     }
     else {
-        crhs += crt - gcs*js_vj;
+        crhs += crt*si - gcs*js_vj;
         gqt  += gcs + ckt->CKTag[0]*inst->JJcap;
         crhs += inst->JJdelVdelT*inst->JJcap;
     }
 #else
-    crhs += crt - gcs*js_vj;
+    crhs += crt*si - gcs*js_vj;
     gqt  += gcs + ckt->CKTag[0]*inst->JJcap;
     crhs += inst->JJdelVdelT*inst->JJcap;
 #endif
 
     // load matrix, rhs vector
-    if (inst->JJphsNode > 0)
+
+    // Note that the phase element is loaded from this device only
+    // so doesn't need a mutex.
+    // We keep phase in the range -2pi - 2pi, with an integer 4pi
+    // modulus.  This preserves phase accuracy for large phase
+    // numbers.
+    if (inst->JJphsNode > 0) {
         *(ckt->CKTrhs + inst->JJphsNode) = js_phi +
             (4*M_PI)* *(int*)(ckt->CKTstate1 + inst->JJphsInt);
+    }
 
     if (!inst->JJnegNode) {
         ckt->ldadd(inst->JJposPosPtr, gqt);
         if (inst->JJcontrol) {
             double temp = js_dcrt*si;
+            if (model->JJpi)
+                temp = -temp;
             ckt->ldadd(inst->JJposIbrPtr, temp);
             crhs -= temp*js_ci;
         }
@@ -962,6 +1007,8 @@ jjstuff::jj_load(sCKT *ckt, sJJmodel *model, sJJinstance *inst)
         ckt->ldadd(inst->JJnegNegPtr, gqt);
         if (inst->JJcontrol) {
             double temp = js_dcrt*si;
+            if (model->JJpi)
+                temp = -temp;
             ckt->ldadd(inst->JJnegIbrPtr, -temp);
             crhs -= temp*js_ci;
         }
@@ -974,6 +1021,8 @@ jjstuff::jj_load(sCKT *ckt, sJJmodel *model, sJJinstance *inst)
         ckt->ldadd(inst->JJnegNegPtr, gqt);
         if (inst->JJcontrol) {
             double temp = js_dcrt*si;
+            if (model->JJpi)
+                temp = -temp;
             ckt->ldadd(inst->JJposIbrPtr, temp);
             ckt->ldadd(inst->JJnegIbrPtr, -temp);
             crhs -= temp*js_ci;

@@ -115,6 +115,14 @@
 
 <<.tran spAnalysis.hlp>>
 
+\subsection{{\bf FastLin}: Fast Linear/Josephson Transient Analysis Mode}
+\index{FastLin mode}
+\index{fast linear/Josephson transient analysis}
+\index{analysis!FastLin}
+\index{analysis!fast linear/Josephson transient analysis}
+
+<<fastlinmode spAnalysis.hlp>>
+
 %------------------------------------------------------------------------------
 \section{Output Generation}
 

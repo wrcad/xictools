@@ -1,0 +1,27 @@
+*** jj2.cir ***
+
+* Apply a fast current pulse with amplitude slightly higher than Ic to the JJ.
+* The JJ is critically damped, Vj will show a single flux quantum pulse
+* with return overshoot.
+* We run first with regular SPICE, again with FASTLIM.  The traces
+* should look similar, and merge as delta in FASTLIM is made smaller.
+
+b1 1 0 100 jj1 ics=1.0mA
+i1 0 1 pulse 0 1.05m 0.5p 0.5p 0.5p
+
+.model jj1 jj(vshunt=0.6874m)
+
+.control
+tran 0.1p 10p
+plot v(1)
+
+set fastlin
+set steptype=fixedstep
+set delfixed=1e-13
+tran 0.1p 10p
+plot v(1)
+unset fastlin
+unset steptype;
+unset delfixed
+reset
+.endc

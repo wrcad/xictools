@@ -22,7 +22,7 @@ import::
 	@../../mozy/bin/hlp2latex -p ../help -d Xic -d OpenAccess .
 
 manual::
-	@sed -e "s/@RELEASE@/`../release.sh xic`/" \
+	@sed -e "s/@RELEASE@/`../release.sh`/" \
   -e "s/@DATE@/`date +'%B %-d, %Y'`/" < xicmanual.sed > xicmanual.tex
 	latex xicmanual.tex
 	-@rm -f xicmanual.tex
@@ -31,7 +31,7 @@ index::
 	makeindex xicmanual.idx
 
 html::
-	@sed -e "s/@RELEASE@/`../release.sh xic`/" \
+	@sed -e "s/@RELEASE@/`../release.sh`/" \
   -e "s/@DATE@/`date +'%B %-d, %Y'`/" < xicmanual.sed > xicmanual.tex
 	latex2html -image_type png -local_icons -no_math -html_version \
  3.2,math xicmanual
@@ -41,16 +41,16 @@ html::
 	    sed -e "s/0*This page intentionally left blank.//" < zzztmp > $$a; \
 	    unlink zzztmp; \
 	done
-	@tar czf xicmanual-html-`../release.sh xic`.tar.gz xicmanual
+	@tar czf xicmanual-html-`../release.sh`.tar.gz xicmanual
 	-@rm -f xicmanual.tex
 
 ps::
-	dvips -o xicmanual-`../release.sh xic`.ps xicmanual.dvi
-	-@rm -f xicmanual-`../release.sh xic`.ps.gz
-	gzip xicmanual-`../release.sh xic`.ps
+	dvips -o xicmanual-`../release.sh`.ps xicmanual.dvi
+	-@rm -f xicmanual-`../release.sh`.ps.gz
+	gzip xicmanual-`../release.sh`.ps
 
 pdf::
-	dvipdf xicmanual.dvi xicmanual-`../release.sh xic`.pdf
+	dvipdf xicmanual.dvi xicmanual-`../release.sh`.pdf
 
 clean distclean::
 	-@rm -rf *.log *.aux *.ilg *.ind *.dvi *.tex xicmanual *.gz *.pdf

@@ -1718,7 +1718,7 @@ of a face name followed by a space-separated integer pixel height
 should be portable to all supported systems.
 \begin{quote}
 Example: {\vt Lucida Console 12}
-</blockquote>
+\end{quote}
 The font face name should be that of a font installed on the system,
 or a known alias.
 

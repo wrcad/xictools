@@ -21,5 +21,10 @@ add a NoShowContextInPush variable to allow user to change the default
 on to off.  Turn this off when expanding symbolic cells, as the context will
 generally be garbage in this case.
 
-WRspice, already done?
-Add a way to create CSV files.
+Refactor STATS so that timing measures can be defined simply from one
+location.  Make it simple to add measures for debugging and development.
+Use similar refactor to simplify analyses and other things that require
+tricky setup.
+
+!!! Write up FastLin and generate new release.  AFTER this start work on the
+output clean-up, which includes STATS refactor.

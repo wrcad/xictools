@@ -79,6 +79,11 @@ jjex=`$files JJexamples`
 for a in $jjex; do
     echo "%attr(0644, root, root) /usr/local/xictools/$top/examples/JJexamples/$a"
 done
+echo "%dir /usr/local/xictools/$top/examples/JJexamples/fastlin"
+jjexfl=`$files fastlin`
+for a in $jjexfl; do
+    echo "%attr(0644, root, root) /usr/local/xictools/$top/examples/JJexamples/fastlin/$a"
+done
 echo "%dir /usr/local/xictools/$top/examples/JJexamples_old"
 jjex=`$files JJexamples_old`
 for a in $jjex; do

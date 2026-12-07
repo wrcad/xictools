@@ -1,0 +1,57 @@
+*** jj1.cir ***
+
+* Apply a fast current step with amplitude less than Ic to the JJ.
+* In the first test, the JJ is unshunted, Vj will show plasma
+* resonance decaying exponentially.  We run first with regular SPICE,
+* again with FASTLIN.  The traces should look similar, and merge as
+* delta in FASTLIN is made smaller.
+*
+* In the second test, the junction is shunted, and note that the shunt
+* resistance has a series inductance (lsh), and a series * inductance
+* is assumed for the device (lser).  The run looks awful due to
+* numerical oscillations.  You can experiment: it seems that both
+* series and shunt inductance are needed to cause this problem with
+* FASILIN, but the normal run looks fine.
+*
+* The problem in test 2 is exacerbated by the pure current source power
+* supply.  In Test 3, reistance to ground is added, which gives the
+* power source a finite impedance which suppresses the oscillations.  The
+* lesson is to always use a "realistic" power supply, i.e., one that has
+* finite internal impedance.  But, this tendency to exhibit oscillations
+* may be a problem, more research is needed.
+
+i1 0 1 pulse 0 0.5m 0.5p 0.5p
+
+* Edit the number to set the test to run.
+*******************
+.param Testnum = 1
+*******************
+
+.if Testnum == 1
+b1 1 0 100 jj1 ics=1.0mA
+.model jj1 jj(vshunt=0)
+
+.elif Testnum == 2
+b1 1 0 100 jj1 ics=1.0mA lsh=0.7pH lser=1.0pH
+.model jj1 jj(vshunt=.68mV)
+
+.else
+b1 1 0 100 jj1 ics=1.0mA lsh=0.7pH lser=1.0pH
+.model jj1 jj(vshunt=.68mV)
+r1 1 0 10
+.endif
+
+.control
+tran 0.1p 50p
+plot v(1)
+
+set fastlin
+set steptype=fixedstep
+set delfixed=1e-13
+tran 0.1p 50p
+plot v(1)
+unset fastlin
+unset steptype;
+unset delfixed
+reset
+.endc

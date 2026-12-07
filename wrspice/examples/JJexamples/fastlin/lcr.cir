@@ -1,0 +1,24 @@
+*** lcr.cir ***
+
+* Apply a fast pulse to an LCR resonant circuit.  The ring should decay
+* away exponentially.
+* We run first with regular SPICE, again with FASTLIM.  The traces
+* should look identical since all components are linear.
+
+l1 1 0 10pH
+r1 1 0 100
+c1 1 0 0.1pF
+i1 0 1 pulse 0 1.05m 0.5p 0.5p 0.5p
+
+.control
+tran 0.1p 50p
+plot v(1)
+set fastlin
+set steptype=fixedstep
+set delfixed=1e-13
+tran 0.1p 50p
+plot v(1)
+unset fastlin
+unset steptype
+unset delfixed
+.endc

@@ -1029,7 +1029,7 @@ sTRANint::step(sCKT *ckt)
 }
 
 
-// Previously, all raw timepoint data was saved in the output data
+// Previously, all raw timepoint data were saved in the output data
 // structures, and interpolation was performed when the analysis was
 // complete.  This can take huge amounts of storage if Josephson junctions
 // are present.  Here, we (by default) save only data at user time points,
@@ -1057,9 +1057,8 @@ sTRANint::interpolate(sCKT *ckt)
         }
     }
 
-    // use CKTrhs to store the interpolated values, since it is not
-    // used for anything - it will be cleared before the next time
-    // point.
+    // Use CKTrhs to store the interpolated values, since it is not
+    // in use - it will be cleared before the next time point.
 
     double *diff = ckt->CKTtranDiffs;
     int size = ckt->CKTmatrix->spGetSize(1);

@@ -74,8 +74,8 @@ const char *stkw_equations      = "equations";
 const char *stkw_fillin         = "fillin";
 const char *stkw_involcxswitch  = "involcxswitch";
 #ifdef WITH_THREADS
-const char *stkw_loadthrds      = "loadthrds";
-const char *stkw_loopthrds      = "loopthrds";
+const char *stkw_ruloadthrds    = "ruloadthrds";
+const char *stkw_ruloopthrds    = "ruloopthrds";
 #endif
 const char *stkw_matsize        = "matsize";
 const char *stkw_nonzero        = "nonzero";
@@ -105,8 +105,8 @@ const char *stat_print_array[] =
     stkw_volcxswitch,
     stkw_involcxswitch,
 #ifdef WITH_THREADS
-    stkw_loadthrds,
-    stkw_loopthrds,
+    stkw_ruloadthrds,
+    stkw_ruloopthrds,
 #endif
     "",
     stkw_totiter,
@@ -176,9 +176,9 @@ namespace {
         IFparm(stkw_involcxswitch,  ST_INVOLCXSWITCH,   IF_ASK|IF_INTEGER,
             "Involuntary context switches during analysis"),
 #ifdef WITH_THREADS
-        IFparm(stkw_loadthrds,      ST_LOADTHRDS,       IF_ASK|IF_INTEGER,
+        IFparm(stkw_ruloadthrds,    ST_RULOADTHRDS,     IF_ASK|IF_INTEGER,
             "Number of device loading helper threads"),
-        IFparm(stkw_loopthrds,      ST_LOOPTHRDS,       IF_ASK|IF_INTEGER,
+        IFparm(stkw_ruloopthrds,    ST_RULOOPTHRDS,     IF_ASK|IF_INTEGER,
             "Number of repetitive analysis helper threads"),
 #endif
         IFparm(stkw_matsize,        ST_MATSIZE,         IF_ASK|IF_INTEGER,

@@ -674,7 +674,8 @@ sCKT::doTaskSetup()
 }
 
 
-// This is a simple function to dump the rhs vector to stdout.
+// This is a simple function to dump the rhsOld vector to the output
+// channel.
 //
 void
 sCKT::dump(double ref, sRunDesc *run)
