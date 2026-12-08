@@ -174,6 +174,63 @@ End of general info.
 
 
 ===============================================================================
+xic-4.3.25  12/07/2026
+Current Release
+
+CHANGES AND NEW FEATURES
+------- --- --- --------
+
+* New release schedule for Xic and WRspice
+  Both Xic and WRspice will now always have the same release number,
+  e.g., this release is xic-4.3.25, and the corresponding WRspice
+  release is wrspice-4.3.25.  New releases of these two programs will
+  always be provided together, keeping the same release number.  This
+  is due to the large amount of common code used by the two programs.
+  When this changes, it may affect both programs.
+
+  The following Xic release numbers have been skipped:
+  4.3.16
+  4.3.17
+  4.3.18
+  4.3.19
+  4.3.20
+  4.3.21
+  4.3.22
+  4.3.23
+  4.3.24
+
+* Updated the script interface plug-in code for Python and Tcl/Tk and
+  related.  The old Python2 interface can be recreated with compiler
+  switches, but I don't plan to do this, Python3 is now the standard.
+  The Python plug-in is now named "py.so", it used to be either "py26.so"
+  or "py27.so" depending on the Python version it was created for.  The
+  new plug-in can be built for any version of Python3.  All of the PCell
+  and basic functionality demos in the Xic examples work.  There is a
+  problem on Apple that prevents Tk support when runing with Qt graphics,
+  for now.  Calling Tk generates an exception and dies.  Apparently this
+  is a known issue with Macs.  If you run under the X-Windows system
+  (meaning GTK2) it works fine.
+
+* Still no plug-in support under Windows.  I need to fix this.
+
+* Some updates to documents regarding plugins, update the top
+  README file regarding build/install.
+
+* The build system for compining Xic and the other tools has been
+  updated.  The build for GTK and Qt occurs in one pass, rather than the
+  complicated two-pass method used previously.  The top-level
+  Makefile.sample is a little different, you will need to reconstruct
+  the top-oevel Makefile to use the new syntax.
+
+BUGS FIXED
+---- -----
+
+* Fixed bug in the save command, for a response of "*", the message
+  was wrong: save this cell rather than save all cells.  The actual action
+  (save all cells) was corrrect.
+
+
+-------------------------------------------------------------------------------
 xic-4.3.15  10/07/2026
 Current Release
 
@@ -223,7 +280,6 @@ CHANGES AND NEW FEATURES
   You can change which version to run by modifying the .xtrc file with a
   text editor.  This will take effect the next time a graphical tool is
   started.
-
 
 BUGS FIXED
 ---- -----
@@ -299,7 +355,6 @@ CHANGES AND NEW FEATURES
   set, Xic will use Linux-style menus which behave as they do in
   Linux, enabling access in macros.
 
-
 BUGS FIXED
 ---- -----
 
@@ -340,7 +395,6 @@ CHANGES AND NEW FEATURES
 * This release contains many small tweaks and fixes that have been
   applied since the last release, but nothing major.
 
-
 BUGS FIXED
 ---- -----
 
@@ -365,7 +419,6 @@ CHANGES AND NEW FEATURES
 
 * Fixes to aliasing, supporting GDS write when cellnames have
   disallowed characters.
-
 
 BUGS FIXED
 ---- -----
@@ -448,7 +501,6 @@ CHANGES AND NEW FEATURES
 
   These provide better control/use of non-monotonic thickness division
   similar to nhinc but internal,
-
 
 BUGS FIXED
 ---- -----
@@ -623,7 +675,6 @@ CHANGES AND NEW FEATURES
     searched for the technology file, if not found in the current
     directory, and before other locations.
 
-
 BUGS FIXED
 ---- -----
 
@@ -671,7 +722,6 @@ CHANGES AND NEW FEATURES
     When entering an analysis string for the run and deck buttons,
     leading periods are now ignored, e.g. ".tran" and "tran" are
     equivalent.
-
 
 BUGS FIXED
 ---- -----
@@ -740,7 +790,6 @@ CHANGES AND NEW FEATURES
   Updated the rsfq_lib.tar.gz file in the examples.  Cleaned out .bak
   cells and added a pdf of the 2013 JJ Workshop talk that addresses
   inductorless RSFQ.
-
 
 BUGS FIXED
 ---- -----
@@ -875,7 +924,6 @@ CHANGES AND NEW FEATURES
   evaluation is not possible.  Rather obscure, see the help system
   (give "? RegisterSubMasters") for complete information.
 
-
 BUGS FIXED
 ---- -----
 
@@ -925,7 +973,6 @@ CHANGES AND NEW FEATURES
 
 * The software updating through the mozy help browser should work now.
   The special url is ":xt_pkgs".
-
 
 BUGS FIXED
 ---- -----
@@ -1051,7 +1098,6 @@ CHANGES AND NEW FEATURES
   corresponding grid location.  In either case, conflicting names need
   to be dealt with somehow.
 
-
 BUGS FIXED
 ---- -----
 
@@ -1137,7 +1183,6 @@ CHANGES AND NEW FEATURES
   GetInstanceIdNum()    Now returns the physical instance number as used
                         in the instance name, checks for sequence validity.
   GetInstanceAltId()    Checks for number sequence validity.
-
 
 BUGS FIXED
 ---- -----
@@ -1338,7 +1383,6 @@ CHANGES AND NEW FEATURES
   will now check the current directory after the ScriptPath.  Both
   avoid having to add "./" ahead of a script name if the current
   directoiry is not in ScriptPath.
-
 
 BUGS FIXED
 ---- -----

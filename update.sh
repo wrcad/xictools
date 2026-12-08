@@ -188,7 +188,7 @@ fi
 # User has affirmed that all needed changes have been made, and we
 # are ready to mark the repo for a distribution.  This is done by
 # adding an annotated tag to the commit from a final check-in, whose
-# text a contains tokens the store the tool tags for the releases
+# text contains tokens that store the tool tags for the releases
 # to be marked here.
 
 # Cycle through the active tools.  While the tool sequence number is

@@ -103,6 +103,7 @@ namespace {
 
 IFoutput::IFoutput()
 {
+    o_ptlast        = 0.0;
     o_runops        = new sRunopDb;
     o_endit         = false;
     o_shouldstop    = false;

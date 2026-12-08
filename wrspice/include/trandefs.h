@@ -107,14 +107,20 @@ struct sTRANint
             t_count = 0;
             t_ordcnt = 0;
 
-            t_nointerp = false;
-            t_hitusertp = false;
+            t_steptype = STEP_NORMAL;
             t_dumpit = false;
             t_firsttime = false;
             t_nocut = false;
             t_spice3 = false;
             t_delmin_given = false;
             t_minbreak_given = false;
+        }
+
+    // Cases where we never interpolate.
+    bool nointerp()
+        {
+            return (t_steptype == STEP_NOUSERTP ||
+                    (t_steptype == STEP_FIXEDSTEP && t_fixed_step == t_step));
         }
 
     inline void inc_check(sCKT*);
@@ -135,8 +141,7 @@ struct sTRANint
     int     t_polydegree;   // interpolation degree
     int     t_count;        // output point count
     int     t_ordcnt;       // count order=1 steps
-    bool    t_nointerp;     // don't interpolate
-    bool    t_hitusertp;    // hit plot points like breakpoints
+    STEP_t  t_steptype;     // step type code
     bool    t_dumpit;       // output the next point
     bool    t_firsttime;    // first time through
     bool    t_nocut;        // no timestep setting devices in ckt
@@ -175,7 +180,7 @@ struct sTRANAN : public sDCTAN
 
     int points(const sCKT *ckt)
         {
-            if (TS.t_nointerp)
+            if (TS.t_steptype == STEP_NOUSERTP)
                 return (1);
             return (TRANspec->points(ckt));
         }

@@ -174,8 +174,61 @@ End of general info.
 
 
 ===============================================================================
-wrspice-4.3.24  5/16/2026
+wrspice-4.3.25  12/7/2026
 Current Release
+
+CHANGES AND NEW FEATURES
+------- --- --- --------
+
+* New release schedule for Xic and WRspice
+  Both Xic and WRspice will now always have the same release number,
+  e.g., this release is wrspice-4.3.25, and the corresponding Xic
+  release is xic-4.3.25.  New releases of these two programs will
+  always be provided together, keeping the same release number.  This
+  is due to the large amount of common code used by the two programs.
+  When this changes, it may affect both programs.
+
+* The new FastLin (fast linear solver) mode was documented in help and
+  manual, and a new set of examples was added in wrspice/JJexamples/fastlin.
+  This feature enables much faster simulation of SFQ and AQFP Josephson
+  logic circits.  See the help for keyword "fastlin" and experiment with the
+  new examples to learn about this feature.
+
+* When the "segment" keyword is used in transient analysis, which causes
+  plot files to be generated sequentially, the "base" string can now set
+  the file format used.  If the base ends with "csv" or "csdf" (case
+  insensitive) the file format will be CSV (comma-separated variable) or
+  CSDF (common simulation data format) respectively.  Otherwise the
+  rawfile format is used.
+
+* New statistics tracked:
+  tranloadtime:  Device model eval and matrix loading in tran analysis.
+  transetbptime: Transient analysis breakpoint table management time.
+
+* Lack of X-Window system available no longer causes a pop-up error
+  message to appear on startup.  Instead, if X is available a message is
+  added to the banner in the console.  In systems not using X,
+  supplemental X availability enables some obscure features such as the
+  imlib print driver and the Xdraw script interface (in Xic).
+
+* The build system for compining WRspice and the other tools has been
+  updated.  The build for GTK and Qt occurs in one pass, rather than the
+  complicated two-pass method used previously.  The top-level
+  Makefile.sample is a little different, you will need to reconstruct
+  the top-oevel Makefile to use the new syntax.
+
+BUGS FIXED
+---- -----
+
+* The resource keyworeds loadthrds and loopthrds were changed to
+  ruloadthrds and ruloopthrds to avoid name clashes.  The "ru" prefix
+  signifies the rusage command.
+
+* Fixed bugs involving XRM support in Qt.
+
+
+-------------------------------------------------------------------------------
+wrspice-4.3.24  5/16/2026
 
 CHANGES AND NEW FEATURES
 ------- --- --- --------
@@ -211,7 +264,6 @@ CHANGES AND NEW FEATURES
   which is annoying.
 
 * Build verified on Alma Linux 9.7.
-
 
 BUGS FIXED
 ---- -----
@@ -311,7 +363,6 @@ CHANGES AND NEW FEATURES
   GTK version does not have this problem due to intervention by the
   X-Window system.
  
-
 BUGS FIXED
 ---- -----
 
@@ -595,7 +646,6 @@ CHANGES AND NEW FEATURES
   reallocating in larger increments to make reallocation less
   frequent.
 
-
 BUGS FIXED
 ---- -----
 
@@ -620,7 +670,6 @@ CHANGES AND NEW FEATURES
 
 * Documentation updates.
 
-
 BUGS FIXED
 ---- -----
 
@@ -641,7 +690,6 @@ CHANGES AND NEW FEATURES
   This is now temperature independent (nominal temperature).
 
   Update devlib/adms/examples/jj/tjm.va to the latest.
-
 
 BUGS FIXED
 ---- -----
@@ -708,7 +756,6 @@ CHANGES AND NEW FEATURES
   These provide model data over a range of temperatures, as opposed to
   a single temperature fit file.
 
-
 BUGS FIXED
 ---- -----
 
@@ -752,7 +799,6 @@ CHANGES AND NEW FEATURES
   Replaces XIC_START_DIR which is deprecated.
 
 * Support for Apple M1.
-
 
 BUGS FIXED
 ---- -----
@@ -799,7 +845,6 @@ CHANGES AND NEW FEATURES
   fit files, effectively defaults to "( .  ~/.mmjco )".  Fit file
   loading in TJM is now complete, the model param can be set to path
   or file name, or "tjm1" and "tjm2" for internal models.
-
 
 BUGS FIXED
 ---- -----
@@ -854,7 +899,6 @@ CHANGES AND NEW FEATURES
     The Vectors tool now double quotes each entry sent to print/plot. 
     This seems to be the only way to avoid parser trouble from net
     expression indexing.
-
 
 BUGS FIXED
 ---- -----
@@ -1112,7 +1156,6 @@ CHANGES AND NEW FEATURES
         @tstep, @tstop, @tstart : Transient analysis parameters.
         @fstop, @fstart         : AC analysis parameters.
 
-
 BUGS FIXED
 ---- -----
 
@@ -1251,7 +1294,6 @@ CHANGES AND NEW FEATURES
 
   The 'dc' keyword that triggers "chained dc" analysis now has the
   synonym 'sweep'.
-
 
 BUGS FIXED
 ---- -----
@@ -1409,7 +1451,6 @@ CHANGES AND NEW FEATURES
   The earlier choice could cause ambiguous expressions.  e.g., 1/V
   could be one over a vector V or one per volt.
 
-
 BUGS FIXED
 ---- -----
 
@@ -1463,7 +1504,6 @@ CHANGES AND NEW FEATURES
   This is fairly obscure, but may be useful for reading HSPICE
   netlists that contain Verilog-A devices.  HSPICE uses "X" for these,
   WRspice maps them to a standard letter for the device type.
-
 
 BUGS FIXED
 ---- -----
@@ -1659,7 +1699,6 @@ CHANGES AND NEW FEATURES
 
   -f filename   Send output to filename
 
-
 BUGS FIXED
 ---- -----
 
@@ -1693,7 +1732,6 @@ CHANGES AND NEW FEATURES
 
   The range ov vgap is now 2.0mV - 6.0mV to cover materials other than
   niobium.
-
 
 BUGS FIXED
 ---- -----
@@ -1958,7 +1996,6 @@ CHANGES AND NEW FEATURES
   E.g., 4.3.1 LinuxRHEL7 x86_64
 
 * Other small tweaks here and there.
-
 
 BUGS FIXED
 ---- -----

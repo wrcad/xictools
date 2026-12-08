@@ -480,8 +480,6 @@ Apple macOS Notes
     port -v selfupdate<br>
     port install gtk2<br>
     port install gsl<br>
-    port install python2_select<br>
-    port install python27<br>
     port install autoconf<br>
     port install pkgconfig<br>
     </tt></blockquote>
@@ -693,8 +691,6 @@ installation is done, run, as root, the following commands:
 port -v selfupdate\\
 port install gtk2\\
 port install gsl\\
-port install python2\_select\\
-port install python27\\
 port install autoconf\\
 port install pkgconfig\\
 \end{quote}}

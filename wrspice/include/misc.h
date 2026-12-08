@@ -71,12 +71,12 @@ Authors: 1986 Wayne A. Christopher
 #endif
 
 // time.cc
-extern char *datestring();
-extern unsigned long millisec();
-extern double seconds();
+char *datestring();
+unsigned long millisec();
+double seconds();
 
 // wrspice.cc
-extern void fatal(int);
+void fatal(int);
 extern struct sRnd Rnd;
 
 #endif // MISC_H
