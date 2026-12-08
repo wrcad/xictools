@@ -5,7 +5,7 @@
 # release.sh script for Xic
 PRENUM="4.3"
 PRETOK="xic-$PRENUM"
-sequence_number="15"
+sequence_number="25"
 
 # If no argument, print the tag string with appname stripped.
 if [[ -z "$1" ]]; then
