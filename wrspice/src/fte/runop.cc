@@ -940,11 +940,19 @@ IFoutput::checkRunops(sRunDesc *run, double ref)
 }
 
 
-// Check for requested pause.
+#define OP_DELTA 0.1
+
+// Check for requested pause.  Don't test too frequently or the interface
+// may seem slow.
 //
 int
 IFoutput::pauseTest(sRunDesc *run)
 {
+    double t = seconds();
+    if (t - o_ptlast < OP_DELTA)
+        return (OK);
+    o_ptlast = t;
+
     if (!Sp.GetFlag(FT_BATCHMODE))
         GP.Checkup();
     if (Sp.GetFlag(FT_INTERRUPT)) {

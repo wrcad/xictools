@@ -1098,10 +1098,12 @@ struct sTASK : public cBase
 #define DOING_TF    0x100
 
 // Transient analysis step types for TSKtranStepType.
-#define STEP_NORMAL    0  // interpolated to user time steps
-#define STEP_HITUSERTP 1  // coerce analysis to fall on user time steps
-#define STEP_NOUSERTP  2  // output raw internal timestep data
-#define STEP_FIXEDSTEP 3  // enforce fixed internal time step (=tran step)
+enum STEP_t {
+    STEP_NORMAL,    // Interpolated to user time steps.
+    STEP_HITUSERTP, // Coerce analysis to fall on user time steps.
+    STEP_NOUSERTP,  // Output raw internal timestep data.
+    STEP_FIXEDSTEP  // Enforce fixed internal time step.
+};
 
 
 // Structure used to hold the collected statistics.

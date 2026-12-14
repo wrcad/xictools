@@ -570,6 +570,7 @@ struct IFoutput
     sMsg *msgs()                { return (o_msgs); }
 
 private:
+    double o_ptlast;        // Last time pauseTest was run.
     sRunopDb *o_runops;     // Runops entered interactively.
 
     bool o_endit;           // If nonzero, quit the current analysis as if

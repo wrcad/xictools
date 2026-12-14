@@ -365,7 +365,11 @@ bool
 QTdev::CheckForEvents()
 {
     QApplication::instance()->sendPostedEvents();
-    QApplication::instance()->processEvents(QEventLoop::WaitForMoreEvents);
+    QApplication::instance()->processEvents();
+    // Why was this here instead of above?  Very slow.
+    // QApplication::instance()->processEvents(QEventLoop::WaitForMoreEvents);
+    // There seems to be no way to peek at the queue in Qt, so can't check
+    // for ^C keypress here.
     return (false);
 }
 

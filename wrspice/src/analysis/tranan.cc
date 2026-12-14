@@ -81,7 +81,7 @@ namespace {
 bool
 sTRANAN::threadable()
 {
-    if (TS.t_nointerp)
+    if (TS.t_steptype == STEP_NOUSERTP)
         return (false);
     if (TRANmode & MODESCROLL)
         return (false);
@@ -159,25 +159,23 @@ sTRANAN::init(sCKT *ckt)
     }
     TS.t_delmax = ckt->CKTmaxStep;
 
-    TS.t_nointerp = false;
-    TS.t_hitusertp = false;
-
     switch (ckt->CKTcurTask->TSKtranStepType) {
     default:
     case STEP_NORMAL:
+        TS.t_steptype = STEP_NORMAL;
         break;
     case STEP_HITUSERTP:
-        TS.t_hitusertp = true;
+        TS.t_steptype = STEP_HITUSERTP;
         break;
     case STEP_NOUSERTP:
-        TS.t_nointerp = true;
+        TS.t_steptype = STEP_NOUSERTP;
         break;
     case STEP_FIXEDSTEP:
+        TS.t_steptype = STEP_FIXEDSTEP;
         if (ckt->CKTcurTask->TSKdelFixed > 0.0)
             TS.t_fixed_step = ckt->CKTcurTask->TSKdelFixed;
         else
             TS.t_fixed_step = TS.t_step;
-        TS.t_nointerp = true;
         break;
     }
 
@@ -252,10 +250,11 @@ TRANanalysis::anFunc(sCKT *ckt, int restart)
             ckt->CKTcurrentAnalysis &= ~DOING_TRAN;
             return (error);
         }
-        if (job->JOBdc.elt(0) && tran->t_nointerp) {
+        // DC sweep, time scale should be repeatable for sweeps.
+        if (job->JOBdc.elt(0) && tran->t_steptype == STEP_NOUSERTP) {
             OP.error(ERR_WARNING,
                 "DCsource given, \"set steptype = nousertp\" ignored");
-            tran->t_nointerp = false;
+            tran->t_steptype = STEP_NORMAL;
         }
         int multip = job->JOBdc.points(ckt);
 
@@ -345,7 +344,7 @@ TRANanalysis::tran_dcoperation(sCKT *ckt, int restart)
         tran->t_dumpit = false;
         tran->t_firsttime = true;
 
-        tran->t_check = (tran->t_start || !tran->t_nointerp) ?
+        tran->t_check = (tran->t_start || !tran->nointerp()) ?
             tran->t_start : tran->t_stop;
 
         tran->t_vacheck = 0.0;
@@ -498,7 +497,7 @@ sTRANint::accept(sCKT *ckt, int *done, int *afterpause)
     int error = OK;
     if (*afterpause) {
         *afterpause = false;
-        if (t_hitusertp || t_nointerp)
+        if (t_steptype == STEP_HITUSERTP || nointerp())
             return (OK);
     }
     else {
@@ -532,10 +531,10 @@ sTRANint::accept(sCKT *ckt, int *done, int *afterpause)
         }
     }
 
-    if (t_hitusertp || t_nointerp) {
+    if (t_steptype == STEP_HITUSERTP || nointerp()) {
         if (t_dumpit) {
             ckt->dump(ckt->CKTtime, job->JOBrun);
-            if (!t_nointerp)
+            if (!nointerp())
                 t_dumpit = false;
         }
         if (!(ckt->CKTmode & MODESCROLL) && ckt->CKTtime >= t_stop - t_delmin)
@@ -633,7 +632,7 @@ sTRANint::setbp(sCKT *ckt)
         }
     }
 
-    if (t_hitusertp || t_nointerp) {
+    if (t_steptype == STEP_HITUSERTP || nointerp()) {
         if (ckt->CKTtime + ckt->CKTdelta >= t_check - t_delmin) {
             if (ckt->CKTtime < t_check) {
                 double ttmp = t_check - ckt->CKTtime;
@@ -653,7 +652,7 @@ sTRANint::setbp(sCKT *ckt)
                 }
             }
             inc_check(ckt);
-            if (t_nointerp)
+            if (nointerp())
                 t_check = t_stop;
         }
     }
